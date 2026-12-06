@@ -3,6 +3,8 @@ package br.edu.sma.behaviours.resume;
 import jade.core.Agent;
 import jade.core.behaviours.CyclicBehaviour;
 import jade.lang.acl.ACLMessage;
+import jade.lang.acl.MessageTemplate;
+import br.edu.sma.communication.ConversationProtocol;
 
 public class AnalyzeResumeBehaviour extends CyclicBehaviour {
     public AnalyzeResumeBehaviour(Agent agent) {
@@ -11,7 +13,10 @@ public class AnalyzeResumeBehaviour extends CyclicBehaviour {
 
     @Override
     public void action() {
-        ACLMessage message = myAgent.receive();
+        MessageTemplate template = MessageTemplate.MatchConversationId(
+            ConversationProtocol.RESUME_ANALYSIS
+        );
+        ACLMessage message = myAgent.receive(template);
 
         if (message == null) {
             block();

@@ -1,1 +1,1 @@
-http://Lucastaf.:7778/acc
+http://lucastaf.localdomain:7778/acc
