@@ -1,12 +1,20 @@
 package br.edu.sma.agents;
 
-import jade.core.Agent;
-import br.edu.sma.behaviours.communication.ReceiveNotificationBehaviour;
+import br.edu.sma.behaviours.communication.SendNotificationBehaviour;
 
-public class CandidateCommunicationAgent extends Agent {
+/**
+ * Agente de comunicação: envia por e-mail as notificações do processo ao candidato e registra cada envio.
+ * Quando a notificação encerra o fluxo, conclui a candidatura.
+ */
+public class CandidateCommunicationAgent extends AbstractSmaAgent {
+
     @Override
-    protected void setup() {
-        System.out.println("Agente de comunicação iniciado: " + getAID().getName());
-        addBehaviour(new ReceiveNotificationBehaviour(this));
+    protected AgentRole role() {
+        return AgentRole.COMUNICACAO;
+    }
+
+    @Override
+    protected void configureBehaviours() {
+        addThreadedBehaviour(new SendNotificationBehaviour(this));
     }
 }

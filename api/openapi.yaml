@@ -144,6 +144,113 @@ paths:
           description: Requisito excluído
         '404':
           $ref: '#/components/responses/NotFound'
+  /openings/{id}/candidates:
+    parameters:
+      - $ref: '#/components/parameters/OpeningId'
+    get:
+      summary: Lista as candidaturas da vaga
+      responses:
+        '200':
+          description: Candidaturas (status, score final, id da entrevista)
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CandidateListItem'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      summary: Envia uma candidatura (PDF até 2 MB) e inicia o fluxo dos agentes
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [name, email, file]
+              properties:
+                name:
+                  type: string
+                email:
+                  type: string
+                  format: email
+                file:
+                  type: string
+                  format: binary
+      responses:
+        '202':
+          description: Aceita; o processamento é assíncrono
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: Vaga fechada
+        '413':
+          description: PDF maior que 2 MB
+        '502':
+          description: Armazenamento (MinIO) indisponível
+  /candidates/{id}:
+    get:
+      summary: Detalhe da candidatura (texto extraído, 4 scores, justificativa, entrevista)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Detalhe
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /candidates/{id}/curriculum:
+    get:
+      summary: PDF original do currículo
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: PDF
+          content:
+            application/pdf: {}
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /schedules:
+    get:
+      summary: Agenda de entrevistas ordenada por horário (GMT-3, sem fuso no valor)
+      responses:
+        '200':
+          description: Entrevistas
+  /schedules/{id}:
+    patch:
+      summary: Marca a entrevista como realizada ou não realizada
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [done]
+              properties:
+                done:
+                  type: boolean
+      responses:
+        '200':
+          description: Entrevista atualizada
+        '404':
+          $ref: '#/components/responses/NotFound'
 components:
   parameters:
     OpeningId:
@@ -172,6 +279,16 @@ components:
           schema:
             $ref: '#/components/schemas/ApiError'
   schemas:
+    CandidateListItem:
+      type: object
+      properties:
+        id: {type: integer}
+        name: {type: string}
+        email: {type: string}
+        status: {type: string, enum: [EM_ANDAMENTO, CONCLUIDO]}
+        appliedAt: {type: string, format: date-time}
+        finalScore: {type: number, nullable: true}
+        scheduleId: {type: integer, nullable: true}
     RequisiteInput:
       type: object
       required: [text, weight]

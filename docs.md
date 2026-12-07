@@ -54,7 +54,7 @@ O projeto já possui os agentes iniciais e uma troca ACL de pedido/resposta entr
 O agente recebe texto do currículo, descrição da vaga e requisitos e executa três modelos:
 
 1. **Análise textual por requisito:** normaliza texto para minúsculas e remove acentos; procura cada requisito no currículo após a mesma normalização. Um requisito encontrado contribui com seu peso inteiro; um requisito não encontrado contribui zero. O score textual é `100 × soma dos pesos encontrados / soma de todos os pesos`. Cada peso deve estar entre 0 e 100 e a soma dos pesos precisa ser maior que zero.
-2. **LLM:** LangChain4j compara currículo com descrição e requisitos da vaga e retorna score entre 0 e 100. O provedor/credenciais serão configurados por variáveis de ambiente. O modelo e os prompts serão definidos durante a implementação.
+2. **LLM:** LangChain4j compara currículo com descrição e requisitos da vaga e retorna score entre 0 e 100. O provedor é o Ollama local (gratuito, sem chave de API), configurado por variáveis de ambiente (`OLLAMA_BASE_URL`, `LLM_MODEL=qwen2.5:3b`). O prompt está em `LlmScoreModel`, com regras anti-viés e o currículo tratado como dado não confiável.
 3. **Embeddings:** LangChain4j gera embeddings do currículo e do texto combinado de descrição e requisitos. A similaridade de cosseno (`CosineSimilarity`) é normalizada de `[-1, 1]` para `[0, 100]` pela fórmula `((c + 1) / 2) × 100`.
 
 O score final é a média aritmética dos três scores: `(score_textual + score_llm + score_embeddings) / 3`. Os scores individuais e o final são persistidos como resultado da análise, sem criar status adicional de análise.
@@ -104,7 +104,7 @@ Se `score_final > score_minimo` da vaga, a análise envia evento ao agente de ag
 - Backend: Java 17, Maven, Spring Boot, JADE 4.6.x, PostgreSQL via Spring Data JPA e MinIO para PDFs.
 - Dependência JADE atual: `de.enflexit.jade:de.enflexit.jade:4.6.2`, distribuição derivada. Compilação e comunicação ACL inicial foram validadas.
 - Frontend: React e Vite.
-- Análise semântica: LangChain4j para integração LLM e embeddings; provedor configurado por ENV; modelo e prompts serão escolhidos na implementação.
+- Análise semântica: LangChain4j para integração LLM e embeddings; provedor Ollama local (`qwen2.5:3b` para o LLM e `nomic-embed-text` para embeddings), configurado por ENV e iniciado pelo Docker Compose.
 - Extração de PDF: Apache PDFBox; limite de upload de 2 MB.
 - Email: Spring Boot Starter Mail; servidor SMTP por ENV.
 - Configurar a URL/string de conexão PostgreSQL por variável de ambiente; não incluir credenciais no código-fonte.

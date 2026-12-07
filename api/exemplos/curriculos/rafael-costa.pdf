@@ -1,0 +1,53 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>
+endobj
+4 0 obj
+<< /Length 731 >>
+stream
+BT /F1 11 Tf 56 790 Td 14 TL
+(Rafael Costa) Tj T*
+(rafael.costa@exemplo.com) Tj T*
+(Telefone: \(21\) 99876-1234) Tj T*
+() Tj T*
+(OBJETIVO) Tj T*
+(Atuar como desenvolvedor back-end.) Tj T*
+() Tj T*
+(EXPERIÊNCIA) Tj T*
+(Desenvolvedor Júnior — Agência Exemplo \(2023 – atual\)) Tj T*
+(- Manutenção de sistemas em Java 11 e criação de consultas SQL.) Tj T*
+(- Uso diário de Git e participação em code review.) Tj T*
+() Tj T*
+(Estágio em Desenvolvimento — Startup Exemplo \(2022 – 2023\)) Tj T*
+(- Telas em React e pequenos endpoints em Node.js.) Tj T*
+() Tj T*
+(FORMAÇÃO) Tj T*
+(Análise e Desenvolvimento de Sistemas — Faculdade Exemplo \(2023\)) Tj T*
+() Tj T*
+(CURSOS) Tj T*
+(Introdução ao Spring Boot \(curso online, 20h\)) Tj T*
+ET
+endstream
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000241 00000 n 
+0000001023 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R >>
+startxref
+1120
+%%EOF

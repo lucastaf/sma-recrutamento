@@ -1,0 +1,48 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>
+endobj
+4 0 obj
+<< /Length 723 >>
+stream
+BT /F1 11 Tf 56 790 Td 14 TL
+(Lucas Martins) Tj T*
+(lucas.martins@exemplo.com · \(41\) 91234-5678 · Curitiba - PR) Tj T*
+() Tj T*
+(Engenheiro de software com 7 anos de experiência. Java, Spring Boot, Kotlin e SQL \(PostgreSQL e) Tj T*
+(Oracle\).) Tj T*
+(Experiência com Docker, Kubernetes e AWS. Escrevo testes automatizados \(JUnit, Mockito\) e uso) Tj T*
+(Git) Tj T*
+(com fluxo de trunk-based development. Liderei a migração de um monólito para microsserviços.) Tj T*
+() Tj T*
+(Experiência) Tj T*
+(- Tech Lead — E-commerce Exemplo \(2021 – atual\)) Tj T*
+(- Desenvolvedor Java Pleno — Consultoria Exemplo \(2018 – 2021\)) Tj T*
+() Tj T*
+(Formação) Tj T*
+(Engenharia de Computação — Universidade Exemplo \(2017\)) Tj T*
+ET
+endstream
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000241 00000 n 
+0000001015 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R >>
+startxref
+1112
+%%EOF

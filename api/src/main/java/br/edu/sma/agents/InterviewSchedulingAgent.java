@@ -1,12 +1,23 @@
 package br.edu.sma.agents;
 
-import jade.core.Agent;
-import br.edu.sma.behaviours.scheduling.FindAvailabilityBehaviour;
+import br.edu.sma.behaviours.common.LogReportsBehaviour;
+import br.edu.sma.behaviours.scheduling.ScheduleInterviewBehaviour;
+import br.edu.sma.communication.ConversationProtocol;
 
-public class InterviewSchedulingAgent extends Agent {
+/**
+ * Agente de agendamento: para cada candidatura aprovada, respeita o limite de entrevistas da vaga e marca o
+ * primeiro horário livre depois da aplicação, segundo a agenda configurada.
+ */
+public class InterviewSchedulingAgent extends AbstractSmaAgent {
+
     @Override
-    protected void setup() {
-        System.out.println("Agente de agendamento iniciado: " + getAID().getName());
-        addBehaviour(new FindAvailabilityBehaviour(this));
+    protected AgentRole role() {
+        return AgentRole.AGENDAMENTO;
+    }
+
+    @Override
+    protected void configureBehaviours() {
+        addBehaviour(new ScheduleInterviewBehaviour(this));
+        addBehaviour(new LogReportsBehaviour(this, ConversationProtocol.CANDIDATE_NOTIFICATION));
     }
 }

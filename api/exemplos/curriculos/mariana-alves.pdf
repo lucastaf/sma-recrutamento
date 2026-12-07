@@ -1,0 +1,56 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>
+endobj
+4 0 obj
+<< /Length 1060 >>
+stream
+BT /F1 11 Tf 56 790 Td 14 TL
+(Mariana Alves) Tj T*
+(mariana.alves@exemplo.com | \(11\) 98765-4321 | São Paulo - SP) Tj T*
+() Tj T*
+(RESUMO) Tj T*
+(Desenvolvedora back-end com 5 anos de experiência em Java e Spring Boot, construindo APIs REST) Tj T*
+(para sistemas financeiros. Gosto de código limpo, testes automatizados e de trabalhar perto do) Tj T*
+(produto.) Tj T*
+() Tj T*
+(EXPERIÊNCIA) Tj T*
+(Desenvolvedora Back-end Sênior — FinTech Exemplo \(2022 – atual\)) Tj T*
+(- Microsserviços em Java 17 com Spring Boot, PostgreSQL e Docker.) Tj T*
+(- Criação de testes automatizados com JUnit 5 e Testcontainers.) Tj T*
+(- Pipelines de CI/CD com GitHub Actions; versionamento com Git.) Tj T*
+() Tj T*
+(Desenvolvedora Java — Software House Exemplo \(2019 – 2022\)) Tj T*
+(- APIs REST com Spring MVC e banco de dados SQL \(MySQL\).) Tj T*
+(- Integração com filas \(RabbitMQ\) e mentoria de estagiários.) Tj T*
+() Tj T*
+(FORMAÇÃO) Tj T*
+(Bacharelado em Ciência da Computação — Universidade Exemplo \(2018\)) Tj T*
+() Tj T*
+(IDIOMAS) Tj T*
+(Inglês avançado) Tj T*
+ET
+endstream
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000241 00000 n 
+0000001353 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R >>
+startxref
+1450
+%%EOF

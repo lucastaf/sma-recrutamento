@@ -32,6 +32,10 @@ public class OpeningService {
         opening.setMaxSchedules(request.maxSchedules());
         opening.setOpen(request.open());
         if (request.requisites() != null) {
+            if (!request.requisites().isEmpty()
+                    && request.requisites().stream().mapToInt(RequisiteInput::weight).sum() <= 0) {
+                throw new IllegalArgumentException("A soma dos pesos dos requisitos deve ser maior que zero.");
+            }
             request.requisites().forEach(input -> opening.addRequisite(toEntity(input)));
         }
         return toDetail(openingRepository.save(opening));

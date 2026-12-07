@@ -4,8 +4,11 @@ server:
 spring:
   application:
     name: sma-recrutamento-api
+  config:
+    # Lê as variáveis do arquivo api/.env (ou .env na pasta de execução), se existir.
+    import: optional:file:.env[.properties]
   datasource:
-    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/sma_recrutamento}
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:5433/sma_recrutamento}
     username: ${DATABASE_USERNAME:root}
     password: ${DATABASE_PASSWORD:admin123}
     driver-class-name: org.postgresql.Driver
@@ -22,8 +25,8 @@ spring:
     baseline-version: 0
   servlet:
     multipart:
-      max-file-size: 2MB
-      max-request-size: 2MB
+      max-file-size: 3MB
+      max-request-size: 3MB
   mail:
     host: ${SMTP_HOST:localhost}
     port: ${SMTP_PORT:1025}
@@ -39,6 +42,14 @@ spring:
 sma:
   jade:
     enabled: ${JADE_ENABLED:true}
+    gui: ${JADE_GUI:false}
+  mail:
+    from: ${MAIL_FROM:rh@empresa.local}
+  llm:
+    base-url: ${OLLAMA_BASE_URL:http://localhost:11434}
+    chat-model: ${LLM_MODEL:qwen2.5:3b}
+    embedding-model: ${EMBEDDING_MODEL:nomic-embed-text}
+    timeout-seconds: ${LLM_TIMEOUT_SECONDS:180}
   cors:
     allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173}
   minio:

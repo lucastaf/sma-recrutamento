@@ -8,7 +8,7 @@ services:
       POSTGRES_PASSWORD: admin123
       POSTGRES_DB: sma_recrutamento
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5433:5432"
     volumes:
       - postgres-data:/var/lib/postgresql
     healthcheck:
@@ -26,11 +26,88 @@ services:
       MINIO_ROOT_USER: admin
       MINIO_ROOT_PASSWORD: admin123
     ports:
-      - "9000:9000"
-      - "9001:9001"
+      - "127.0.0.1:9000:9000"
+      - "127.0.0.1:9001:9001"
     volumes:
       - silo-data:/data
+
+  # Caixa de e-mail de teste: recebe o SMTP da API (localhost:1025) e mostra as mensagens em http://localhost:8025
+  mailpit:
+    image: axllent/mailpit
+    container_name: sma-recrutamento-mailpit
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8025:8025"
+      - "127.0.0.1:1025:1025"
+
+  # LLM e embeddings locais e gratuitos (sem chave de API)
+  ollama:
+    image: ollama/ollama
+    container_name: sma-recrutamento-ollama
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:11434:11434"
+    volumes:
+      - ollama-data:/root/.ollama
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  # Baixa os modelos uma vez (ficam no volume ollama-data) e encerra
+  ollama-init:
+    image: ollama/ollama
+    container_name: sma-recrutamento-ollama-init
+    depends_on:
+      ollama:
+        condition: service_healthy
+    environment:
+      OLLAMA_HOST: ollama:11434
+    entrypoint: ["/bin/sh", "-c", "ollama pull ${LLM_MODEL:-qwen2.5:3b} && ollama pull ${EMBEDDING_MODEL:-nomic-embed-text}"]
+    restart: "no"
+
+  # --- Aplicação (profile "app"): docker compose --profile app up --build ---
+  api:
+    profiles: ["app"]
+    build: ./api
+    container_name: sma-recrutamento-api
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      silo:
+        condition: service_started
+      mailpit:
+        condition: service_started
+      ollama-init:
+        condition: service_completed_successfully
+    environment:
+      DATABASE_URL: jdbc:postgresql://postgres:5432/sma_recrutamento
+      MINIO_ENDPOINT: http://silo:9000
+      SMTP_HOST: mailpit
+      SMTP_PORT: "1025"
+      OLLAMA_BASE_URL: http://ollama:11434
+      LLM_MODEL: ${LLM_MODEL:-qwen2.5:3b}
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL:-nomic-embed-text}
+      CORS_ALLOWED_ORIGINS: http://localhost:5173
+    ports:
+      - "127.0.0.1:8080:8080"
+
+  web:
+    profiles: ["app"]
+    build:
+      context: ./web
+      args:
+        VITE_API_URL: http://localhost:8080
+    container_name: sma-recrutamento-web
+    restart: unless-stopped
+    depends_on:
+      - api
+    ports:
+      - "127.0.0.1:5173:80"
 
 volumes:
   postgres-data:
   silo-data:
+  ollama-data:

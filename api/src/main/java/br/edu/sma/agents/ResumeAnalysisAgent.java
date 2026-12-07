@@ -1,16 +1,24 @@
 package br.edu.sma.agents;
 
-import jade.core.Agent;
-import br.edu.sma.behaviours.resume.RequestInterviewAvailabilityBehaviour;
-import br.edu.sma.behaviours.resume.ReceiveInterviewAvailabilityResponseBehaviour;
-import br.edu.sma.behaviours.resume.AnalyzeResumeBehaviour;
+import br.edu.sma.behaviours.analysis.AnalyzeResumeBehaviour;
+import br.edu.sma.behaviours.common.LogReportsBehaviour;
+import br.edu.sma.communication.ConversationProtocol;
 
-public class ResumeAnalysisAgent extends Agent {
+/**
+ * Agente de análise: calcula os três scores (textual, LLM, embeddings), persiste o resultado e decide, pela regra
+ * {@code score final > score mínimo da vaga}, se a candidatura segue para o agendamento.
+ */
+public class ResumeAnalysisAgent extends AbstractSmaAgent {
+
     @Override
-    protected void setup() {
-        System.out.println("Agente de análise de currículos iniciado: " + getAID().getName());
-        addBehaviour(new AnalyzeResumeBehaviour(this));
-        addBehaviour(new ReceiveInterviewAvailabilityResponseBehaviour(this));
-        addBehaviour(new RequestInterviewAvailabilityBehaviour(this));
+    protected AgentRole role() {
+        return AgentRole.ANALISE;
+    }
+
+    @Override
+    protected void configureBehaviours() {
+        addThreadedBehaviour(new AnalyzeResumeBehaviour(this));
+        addBehaviour(new LogReportsBehaviour(this, ConversationProtocol.INTERVIEW_SCHEDULING,
+                ConversationProtocol.CANDIDATE_NOTIFICATION));
     }
 }
