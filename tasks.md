@@ -28,7 +28,7 @@
 
 ## Backend Spring Boot e API
 
-- [ ] Integrar Spring Boot ao backend Java sem acoplar uma interface gráfica Java.
+- [x] Integrar Spring Boot ao backend Java sem acoplar uma interface gráfica Java.
 - [ ] Definir e implementar endpoints HTTP para vagas, candidaturas/processos e agenda.
 - [ ] Implementar cadastro/consulta de vagas com título, descrição, requisitos/pesos, score mínimo, máximo de entrevistas e status aberto/fechado.
 - [ ] Implementar envio e consulta de candidatura sempre vinculada a uma vaga específica.

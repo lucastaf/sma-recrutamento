@@ -51,11 +51,11 @@ ALTER TABLE "openings_requirements"
 ADD FOREIGN KEY("opening_id") REFERENCES "openings"("id")
 ON UPDATE NO ACTION ON DELETE NO ACTION;
 ALTER TABLE "schedules"
-ADD FOREIGN KEY("candidate_id") REFERENCES "candidates"("opening_id")
-ON UPDATE NO ACTION ON DELETE NO ACTION;
-ALTER TABLE "schedules"
 ADD FOREIGN KEY("opening_id") REFERENCES "openings"("id")
 ON UPDATE NO ACTION ON DELETE NO ACTION;
 ALTER TABLE "notifications_sended"
+ADD FOREIGN KEY("candidate_id") REFERENCES "candidates"("id")
+ON UPDATE NO ACTION ON DELETE NO ACTION;
+ALTER TABLE "schedules"
 ADD FOREIGN KEY("candidate_id") REFERENCES "candidates"("id")
 ON UPDATE NO ACTION ON DELETE NO ACTION;

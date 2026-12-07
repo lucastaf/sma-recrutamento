@@ -12,7 +12,7 @@ O sistema automatiza o recrutamento por vaga. O backend Java usa Spring Boot par
 
 Para desenvolver o frontend, execute `pnpm install` e `pnpm dev` dentro de `web/`; também é possível usar `bun run dev`. Para conferir o frontend, use `pnpm build` e `pnpm lint`.
 
-Para compilar o backend JADE atual, execute `mvn clean compile` dentro de `api/`; para iniciá-lo, use `mvn exec:java` nesse mesmo diretório.
+Para compilar o backend, execute `mvn clean compile` dentro de `api/`. A API Spring Boot pode ser iniciada com `mvn spring-boot:run` nesse diretório; o container JADE é iniciado junto, sem interface gráfica. Configure PostgreSQL, MinIO, SMTP e CORS pelas variáveis descritas em `api/.env.example`. O comando `mvn exec:java` mantém a inicialização JADE anterior para desenvolvimento isolado dos agentes.
 
 - **API Spring Boot:** recebe operações do frontend, valida as requisições e inicia os fluxos dos agentes.
 - **Frontend React + Vite:** possui duas telas principais: Vagas e Agenda. Candidaturas e seus detalhes são acessados dentro da vaga.
