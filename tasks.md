@@ -8,6 +8,9 @@
 - [x] Compilar o projeto com `mvn clean compile`.
 - [x] Implementar uma troca ACL de pedido/resposta entre `resume` e `scheduling`.
 - [x] Executar a aplicação e observar a inicialização dos agentes e a resposta ACL.
+- [x] Mover o projeto Maven, fontes Java, configurações JADE e schema para `api/`.
+- [x] Criar o frontend independente em `web/` usando o template Vite React + TypeScript.
+- [x] Configurar pnpm como gerenciador, Bun para executar scripts e Biome para lint/formatação.
 
 ## Contratos definidos
 
@@ -37,7 +40,7 @@
 ## Modelos, PostgreSQL e MinIO
 
 - [ ] Modelar vaga, requisito, candidatura (incluindo instante `appliedAt`), análise, entrevista e mensagem.
-- [ ] Revisar `db-schema.sql` e alinhá-lo aos contratos atuais sem descartar a modelagem já existente.
+- [ ] Revisar `api/db-schema.sql` e alinhá-lo aos contratos atuais sem descartar a modelagem já existente.
 - [ ] Corrigir/confirmar tipos e restrições do schema, incluindo peso float, email/status da candidatura, score da análise, chave primária de requisitos e chaves estrangeiras de entrevistas.
 - [ ] Usar peso `float` entre 0 e 1 por requisito e validar a soma positiva dos pesos da vaga.
 - [ ] Implementar status de candidatura restrito a `EM_ANDAMENTO` e `CONCLUIDO`.

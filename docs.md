@@ -4,20 +4,30 @@
 
 O sistema automatiza o recrutamento por vaga. O backend Java usa Spring Boot para expor uma API HTTP, JADE para coordenar agentes e PostgreSQL para persistência via Spring Data JPA. Os PDFs originais dos currículos ficam em um bucket MinIO. O frontend é uma aplicação independente em React e Vite, responsável por chamar a API e apresentar as vagas, candidaturas/processos e agenda. Após o envio de uma candidatura, o fluxo segue automaticamente.
 
+## Organização do repositório
+
+- `api/`: projeto Maven/Java, agentes JADE, configurações do container e `api/db-schema.sql`.
+- `web/`: frontend independente em React + TypeScript + Vite. pnpm é o gerenciador de dependências e mantém o lockfile; Bun também pode executar os scripts com `bun run`. Biome é o linter/formatador.
+- `docs.md` e `tasks.md`: documentação de regras e planejamento na raiz.
+
+Para desenvolver o frontend, execute `pnpm install` e `pnpm dev` dentro de `web/`; também é possível usar `bun run dev`. Para conferir o frontend, use `pnpm build` e `pnpm lint`.
+
+Para compilar o backend JADE atual, execute `mvn clean compile` dentro de `api/`; para iniciá-lo, use `mvn exec:java` nesse mesmo diretório.
+
 - **API Spring Boot:** recebe operações do frontend, valida as requisições e inicia os fluxos dos agentes.
 - **Frontend React + Vite:** possui duas telas principais: Vagas e Agenda. Candidaturas e seus detalhes são acessados dentro da vaga.
 - **Agente de extração de PDF (`ResumeExtractionAgent`):** recebe o currículo PDF, extrai texto, salva-o no banco e encaminha evento ao agente de análise.
 - **Agente de análise (`ResumeAnalysisAgent`):** recebe texto do currículo e dados da vaga, calcula três scores e encaminha para agendamento quando o score final supera o mínimo.
 - **Agente de agendamento (`InterviewSchedulingAgent`):** encontra o primeiro horário livre segundo a agenda configurada e respeita o limite da vaga.
 - **Agente de comunicação (`CandidateCommunicationAgent`):** envia notificações por email e registra as mensagens enviadas.
-- **PostgreSQL + Spring Data JPA:** persistem vagas e requisitos, candidaturas, texto extraído, scores, entrevistas e mensagens, conforme a modelagem em `db-schema.sql`.
+- **PostgreSQL + Spring Data JPA:** persistem vagas e requisitos, candidaturas, texto extraído, scores, entrevistas e mensagens, conforme a modelagem em `api/db-schema.sql`.
 - **MinIO:** armazena o PDF original como objeto `{id_candidato}_{nome_candidato}`; a candidatura mantém a referência ao objeto.
 
 O projeto já possui os agentes iniciais e uma troca ACL de pedido/resposta entre `resume` e `scheduling`, validada em execução. Os novos agentes, API, frontend, análise completa, agendamento persistente e integração ainda estão pendentes.
 
 ## Modelagem existente do banco
 
-`db-schema.sql` na raiz é a modelagem inicial para PostgreSQL. Ela será mapeada por Spring Data JPA e ajustada para cumprir as regras deste documento. Na versão conferida, `weight` ainda é inteiro, `candidates` não inclui email nem status do processo, `openings_requirements` usa apenas `opening_id` como chave primária (impedindo vários requisitos por vaga), a chave estrangeira `schedules.candidate_id` aponta para `candidates.opening_id` em vez de `candidates.id`, e ainda não há campos/tabela para persistir os três scores e o score final. `curriculum_path` deve guardar o object key correspondente no MinIO.
+`api/db-schema.sql` é a modelagem inicial para PostgreSQL. Ela será mapeada por Spring Data JPA e ajustada para cumprir as regras deste documento. Na versão conferida, `weight` ainda é inteiro, `candidates` não inclui email nem status do processo, `openings_requirements` usa apenas `opening_id` como chave primária (impedindo vários requisitos por vaga), a chave estrangeira `schedules.candidate_id` aponta para `candidates.opening_id` em vez de `candidates.id`, e ainda não há campos/tabela para persistir os três scores e o score final. `curriculum_path` deve guardar o object key correspondente no MinIO.
 
 ## Regras de negócio
 
@@ -99,7 +109,7 @@ Se `score_final > score_minimo` da vaga, a análise envia evento ao agente de ag
 - Email: Spring Boot Starter Mail; servidor SMTP por ENV.
 - Configurar a URL/string de conexão PostgreSQL por variável de ambiente; não incluir credenciais no código-fonte.
 - Configurar endpoint, bucket e credenciais MinIO por variáveis de ambiente; não incluir credenciais no código-fonte.
-- `db-schema.sql` na raiz contém a modelagem inicial e orienta as entidades JPA, alinhada aos contratos deste documento.
+- `api/db-schema.sql` contém a modelagem inicial e orienta as entidades JPA, alinhada aos contratos deste documento.
 - Não há política de remoção de dados: os dados permanecem no PostgreSQL e os PDFs no MinIO como parte do escopo acadêmico.
 - Manter regras em serviços, SQL em repositórios/infraestrutura, HTTP em controladores e comportamentos JADE focados em mensagens e coordenação.
 - Mensagens ACL usam `conversationId`, performativa adequada, payload validado e tratamento explícito de falhas.

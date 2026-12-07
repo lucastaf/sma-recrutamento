@@ -1,4 +1,7 @@
 target/
+/api/target/
+/web/node_modules/
+/web/dist/
 .idea/
 .vscode/
 *.iml
