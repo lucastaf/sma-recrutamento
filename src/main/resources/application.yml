@@ -1,0 +1,46 @@
+server:
+  # Só localhost: os endpoints do RH não têm autenticação (limitação documentada).
+  address: 127.0.0.1
+  port: 7070
+
+spring:
+  application:
+    name: sma-recrutamento
+  config:
+    # Lê ANTHROPIC_API_KEY (e outras variáveis) do arquivo .env na pasta do projeto, se existir.
+    import: optional:file:.env[.properties]
+  datasource:
+    # Uma conexão só: o SQLite serializa escritas, e assim não há disputa de lock entre threads.
+    url: jdbc:sqlite:${sma.data-dir}/sma.db?foreign_keys=on&journal_mode=WAL&busy_timeout=5000
+    hikari:
+      maximum-pool-size: 1
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 30MB
+  mail:
+    host: localhost
+    port: 1025
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+
+sma:
+  data-dir: data
+  # Usada no link enviado por e-mail: {base-url}/responder?token=...
+  base-url: http://localhost:7070
+  timezone: America/Sao_Paulo
+  # claude (Claude com reserva por palavras-chave) | keyword (só palavras-chave)
+  analyzer: claude
+  email:
+    # smtp (envia de verdade, ex.: Mailpit) | log (só registra)
+    sender: smtp
+    from: rh@empresa.local
+  proposal-ttl-hours: 48
+  jade:
+    enabled: true
+    gui: true
+
+logging:
+  level:
+    br.edu.sma: INFO

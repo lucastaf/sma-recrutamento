@@ -1,0 +1,36 @@
+# Sobe o SMA completo: aplicação (Spring Boot + JADE + React) e Mailpit (caixa de e-mail de teste).
+#   cp .env.example .env     (e preencha ANTHROPIC_API_KEY, opcional)
+#   docker compose up --build
+# Aplicação: http://localhost:7070   E-mails: http://localhost:8025
+services:
+  app:
+    build: .
+    image: sma-recrutamento
+    depends_on:
+      - mailpit
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      SPRING_MAIL_HOST: mailpit
+      SPRING_MAIL_PORT: "1025"
+      SMA_DATA_DIR: /app/data
+      SMA_JADE_GUI: ${SMA_JADE_GUI:-false}
+      SMA_BASE_URL: ${SMA_BASE_URL:-http://localhost:7070}
+      TZ: America/Sao_Paulo
+    ports:
+      # Só localhost: os endpoints do RH não têm autenticação.
+      - "127.0.0.1:7070:7070"
+    volumes:
+      - sma-data:/app/data
+    restart: unless-stopped
+
+  mailpit:
+    image: axllent/mailpit
+    ports:
+      - "127.0.0.1:8025:8025"   # interface web
+      - "127.0.0.1:1025:1025"   # SMTP (também usado ao rodar a aplicação fora do Docker)
+    restart: unless-stopped
+
+volumes:
+  sma-data:

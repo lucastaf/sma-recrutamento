@@ -1,0 +1,21 @@
+[
+  {
+    "id": "ana",
+    "nome": "Ana Souza (Tech Lead)",
+    "email": "ana.souza@empresa.local",
+    "disponibilidade": [
+      { "dia": "MONDAY", "inicio": "09:00", "fim": "12:00" },
+      { "dia": "WEDNESDAY", "inicio": "14:00", "fim": "17:00" },
+      { "dia": "FRIDAY", "inicio": "09:00", "fim": "11:00" }
+    ]
+  },
+  {
+    "id": "bruno",
+    "nome": "Bruno Lima (RH)",
+    "email": "bruno.lima@empresa.local",
+    "disponibilidade": [
+      { "dia": "TUESDAY", "inicio": "10:00", "fim": "12:00" },
+      { "dia": "THURSDAY", "inicio": "14:00", "fim": "18:00" }
+    ]
+  }
+]

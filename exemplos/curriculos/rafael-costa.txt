@@ -1,0 +1,20 @@
+Rafael Costa
+rafael.costa@exemplo.com
+Telefone: (21) 99876-1234
+
+OBJETIVO
+Atuar como desenvolvedor back-end.
+
+EXPERIÊNCIA
+Desenvolvedor Júnior — Agência Exemplo (2023 – atual)
+- Manutenção de sistemas em Java 11 e criação de consultas SQL.
+- Uso diário de Git e participação em code review.
+
+Estágio em Desenvolvimento — Startup Exemplo (2022 – 2023)
+- Telas em React e pequenos endpoints em Node.js.
+
+FORMAÇÃO
+Análise e Desenvolvimento de Sistemas — Faculdade Exemplo (2023)
+
+CURSOS
+Introdução ao Spring Boot (curso online, 20h)

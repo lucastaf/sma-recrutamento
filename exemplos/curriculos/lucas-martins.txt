@@ -1,0 +1,13 @@
+Lucas Martins
+lucas.martins@exemplo.com · (41) 91234-5678 · Curitiba - PR
+
+Engenheiro de software com 7 anos de experiência. Java, Spring Boot, Kotlin e SQL (PostgreSQL e Oracle).
+Experiência com Docker, Kubernetes e AWS. Escrevo testes automatizados (JUnit, Mockito) e uso Git
+com fluxo de trunk-based development. Liderei a migração de um monólito para microsserviços.
+
+Experiência
+- Tech Lead — E-commerce Exemplo (2021 – atual)
+- Desenvolvedor Java Pleno — Consultoria Exemplo (2018 – 2021)
+
+Formação
+Engenharia de Computação — Universidade Exemplo (2017)

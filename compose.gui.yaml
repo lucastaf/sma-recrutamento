@@ -1,0 +1,10 @@
+# Abre a GUI do JADE (RMA, DF, Sniffer) a partir do container, usando o X11 do host (WSLg ou Linux).
+#   docker compose -f compose.yaml -f compose.gui.yaml up --build
+# No Linux sem WSLg pode ser preciso liberar o acesso antes: xhost +local:
+services:
+  app:
+    environment:
+      SMA_JADE_GUI: "true"
+      DISPLAY: ${DISPLAY:-:0}
+    volumes:
+      - /tmp/.X11-unix:/tmp/.X11-unix
