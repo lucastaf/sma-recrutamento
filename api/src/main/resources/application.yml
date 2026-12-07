@@ -17,6 +17,9 @@ spring:
       hibernate:
         jdbc:
           time_zone: America/Sao_Paulo
+  flyway:
+    baseline-on-migrate: true
+    baseline-version: 0
   servlet:
     multipart:
       max-file-size: 2MB

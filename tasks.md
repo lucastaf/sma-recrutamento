@@ -18,7 +18,7 @@
 - [x] Restringir status de candidatura a em andamento/concluído, de vaga a aberta/fechada e entrevista a realizada/não realizada.
 - [x] Agendar de segunda a sexta, GMT-3, 08:00–12:00 e 13:30–18:00, com slots de uma hora após a aplicação.
 - [x] Contar todas as entrevistas da vaga para o limite, inclusive as não realizadas.
-- [x] Normalizar busca textual para minúsculas sem acentos e usar peso float entre 0 e 1.
+- [x] Normalizar busca textual para minúsculas sem acentos e usar peso inteiro entre 0 e 100.
 - [x] Configurar provedor/credenciais LLM e SMTP via ambiente; definir modelo/prompt LLM durante implementação.
 - [x] Usar Apache PDFBox com limite de 2 MB e Spring Boot Starter Mail para email.
 - [x] Usar PostgreSQL via Spring Data JPA e manter a string de conexão no ambiente.
@@ -30,7 +30,7 @@
 
 - [x] Integrar Spring Boot ao backend Java sem acoplar uma interface gráfica Java.
 - [ ] Definir e implementar endpoints HTTP para vagas, candidaturas/processos e agenda.
-- [ ] Implementar cadastro/consulta de vagas com título, descrição, requisitos/pesos, score mínimo, máximo de entrevistas e status aberto/fechado.
+- [x] Implementar cadastro/consulta/edição/exclusão de vagas e manutenção de requisitos com título, descrição, pesos, score mínimo, máximo de entrevistas e status aberto/fechado.
 - [ ] Implementar envio e consulta de candidatura sempre vinculada a uma vaga específica.
 - [ ] Bloquear no backend novos uploads para vagas fechadas.
 - [ ] Validar dados de entrada e limitar o PDF recebido a 2 MB.
@@ -41,8 +41,8 @@
 
 - [ ] Modelar vaga, requisito, candidatura (incluindo instante `appliedAt`), análise, entrevista e mensagem.
 - [ ] Revisar `api/db-schema.sql` e alinhá-lo aos contratos atuais sem descartar a modelagem já existente.
-- [ ] Corrigir/confirmar tipos e restrições do schema, incluindo peso float, email/status da candidatura, score da análise, chave primária de requisitos e chaves estrangeiras de entrevistas.
-- [ ] Usar peso `float` entre 0 e 1 por requisito e validar a soma positiva dos pesos da vaga.
+- [ ] Corrigir/confirmar tipos e restrições do schema, incluindo peso inteiro entre 0 e 100, email/status da candidatura, score da análise, chave primária de requisitos e chaves estrangeiras de entrevistas.
+- [ ] Usar peso inteiro entre 0 e 100 por requisito e validar a soma positiva dos pesos da vaga.
 - [ ] Implementar status de candidatura restrito a `EM_ANDAMENTO` e `CONCLUIDO`.
 - [ ] Implementar status de vaga restrito a `ABERTA` e `FECHADA`.
 - [ ] Modelar entrevista somente com indicador realizada/não realizada, iniciando como não realizada.
@@ -72,7 +72,7 @@
 
 - [ ] Receber texto extraído e dados da vaga via mensagem ACL.
 - [ ] Normalizar currículo e requisito para minúsculas e remover acentos antes da busca textual.
-- [ ] Implementar score por requisito: 100 × peso quando encontrado; zero quando ausente.
+- [ ] Implementar score por requisito: peso inteiro quando encontrado; zero quando ausente.
 - [ ] Implementar score textual como média ponderada: 100 × soma dos pesos encontrados / soma dos pesos válidos.
 - [ ] Integrar LangChain4j para obter score LLM entre 0 e 100 comparando currículo com descrição e requisitos.
 - [ ] Configurar provedor/credenciais de LLM por variáveis de ambiente; definir modelo e prompts durante a implementação.
@@ -124,7 +124,7 @@
 - [ ] Confirmar que vaga fechada bloqueia envio de currículo pela API.
 - [ ] Confirmar que PDFs maiores que 2 MB são rejeitados, PDF válido é armazenado no MinIO e o texto é extraído pelo PDFBox.
 - [ ] Confirmar associação exclusiva da candidatura à vaga selecionada.
-- [ ] Validar busca textual sem diferença de caixa ou acentos e score ponderado com pesos float.
+- [ ] Validar busca textual sem diferença de caixa ou acentos e score ponderado com pesos inteiros de 0 a 100.
 - [ ] Validar score LLM, score de embedding normalizado e score final aritmético.
 - [ ] Confirmar que score igual ao mínimo não agenda e score maior agenda.
 - [ ] Validar escolha do primeiro slot livre após a aplicação, incluindo fim de semana, intervalo e limites do expediente.

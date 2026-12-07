@@ -1,0 +1,272 @@
+openapi: 3.1.0
+info:
+  title: SMA Recrutamento API
+  version: 1.0.0
+  description: API HTTP para gerenciamento de vagas e requisitos do SMA de Recrutamento.
+servers:
+  - url: http://localhost:8080
+    description: Ambiente local
+paths:
+  /:
+    get:
+      summary: Verifica se a API está ativa
+      operationId: health
+      responses:
+        '200':
+          description: API ativa
+          content:
+            text/plain:
+              schema:
+                type: string
+                const: Api is running...
+  /openings:
+    post:
+      summary: Cadastra uma vaga
+      operationId: createOpening
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateOpeningRequest'
+      responses:
+        '201':
+          description: Vaga criada
+          headers:
+            Location:
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OpeningDetail'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+    get:
+      summary: Lista vagas
+      operationId: listOpenings
+      responses:
+        '200':
+          description: Vagas ordenadas da mais recente para a mais antiga
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/OpeningListItem'
+    patch:
+      summary: Atualiza parcialmente uma vaga
+      description: O identificador da vaga é enviado no corpo porque esta rota não o inclui no caminho.
+      operationId: patchOpening
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchOpeningRequest'
+      responses:
+        '200':
+          description: Vaga atualizada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OpeningDetail'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /openings/{id}:
+    parameters:
+      - $ref: '#/components/parameters/OpeningId'
+    get:
+      summary: Consulta os detalhes de uma vaga
+      operationId: getOpening
+      responses:
+        '200':
+          description: Detalhes da vaga, incluindo requisitos
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OpeningDetail'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      summary: Exclui uma vaga e seus requisitos
+      description: Candidatos e entrevistas ainda não são excluídos; vínculos existentes podem impedir a exclusão.
+      operationId: deleteOpening
+      responses:
+        '204':
+          description: Vaga excluída
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /openings/{id}/requisites:
+    parameters:
+      - $ref: '#/components/parameters/OpeningId'
+    post:
+      summary: Cria um requisito para uma vaga
+      operationId: createRequisite
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RequisiteInput'
+      responses:
+        '201':
+          description: Requisito criado
+          headers:
+            Location:
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Requisite'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /openings/{id}/requisites/{requisiteId}:
+    parameters:
+      - $ref: '#/components/parameters/OpeningId'
+      - name: requisiteId
+        in: path
+        required: true
+        schema:
+          type: integer
+    delete:
+      summary: Exclui um requisito da vaga
+      operationId: deleteRequisite
+      responses:
+        '204':
+          description: Requisito excluído
+        '404':
+          $ref: '#/components/responses/NotFound'
+components:
+  parameters:
+    OpeningId:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+  responses:
+    BadRequest:
+      description: Requisição inválida
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+    NotFound:
+      description: Recurso não encontrado
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+    Conflict:
+      description: Operação conflita com dados relacionados
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+  schemas:
+    RequisiteInput:
+      type: object
+      required: [text, weight]
+      properties:
+        text:
+          type: string
+          maxLength: 255
+        weight:
+          type: integer
+          format: int32
+          minimum: 0
+          maximum: 100
+    Requisite:
+      allOf:
+        - $ref: '#/components/schemas/RequisiteInput'
+        - type: object
+          required: [id]
+          properties:
+            id:
+              type: integer
+    CreateOpeningRequest:
+      type: object
+      required: [title, description, maxSchedules, minScore, open]
+      properties:
+        title:
+          type: string
+          maxLength: 255
+        description:
+          type: string
+        maxSchedules:
+          type: integer
+          minimum: 1
+        minScore:
+          type: integer
+          minimum: 0
+          maximum: 100
+        open:
+          type: boolean
+        requisites:
+          type: array
+          items:
+            $ref: '#/components/schemas/RequisiteInput'
+    PatchOpeningRequest:
+      type: object
+      required: [id]
+      description: Informe ao menos um entre title, description e open.
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+          maxLength: 255
+        description:
+          type: string
+        open:
+          type: boolean
+    OpeningListItem:
+      type: object
+      required: [id, title, open, createdAt]
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        open:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+    OpeningDetail:
+      allOf:
+        - $ref: '#/components/schemas/OpeningListItem'
+        - type: object
+          required: [description, maxSchedules, minScore, requisites]
+          properties:
+            description:
+              type: string
+            maxSchedules:
+              type: integer
+            minScore:
+              type: integer
+            requisites:
+              type: array
+              items:
+                $ref: '#/components/schemas/Requisite'
+    ApiError:
+      type: object
+      properties:
+        type:
+          type: string
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
+        instance:
+          type: string

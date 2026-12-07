@@ -27,14 +27,14 @@ O projeto já possui os agentes iniciais e uma troca ACL de pedido/resposta entr
 
 ## Modelagem existente do banco
 
-`api/db-schema.sql` é a modelagem inicial para PostgreSQL. Ela será mapeada por Spring Data JPA e ajustada para cumprir as regras deste documento. Na versão conferida, `weight` ainda é inteiro, `candidates` não inclui email nem status do processo, `openings_requirements` usa apenas `opening_id` como chave primária (impedindo vários requisitos por vaga), a chave estrangeira `schedules.candidate_id` aponta para `candidates.opening_id` em vez de `candidates.id`, e ainda não há campos/tabela para persistir os três scores e o score final. `curriculum_path` deve guardar o object key correspondente no MinIO.
+`api/db-schema.sql` é a referência da modelagem PostgreSQL. A tabela `openings_requirements` usa `weight` inteiro entre 0 e 100 e uma chave própria para permitir vários requisitos por vaga. A aplicação aplica migrações Flyway, incluindo conversão dos pesos legados de 0–1 para 0–100. A modelagem de candidaturas, análises, entrevistas e mensagens ainda será ampliada conforme as regras abaixo. `curriculum_path` deve guardar o object key correspondente no armazenamento S3 compatível.
 
 ## Regras de negócio
 
 ### Vagas e candidaturas
 
 1. É possível cadastrar várias vagas. Cada vaga tem título, descrição, requisitos, score mínimo para entrevista, número máximo de entrevistas e status **aberta** ou **fechada**.
-2. Cada requisito contém texto e peso `float` entre 0 e 1, inclusive.
+2. Cada requisito contém texto e peso inteiro entre 0 e 100, inclusive. A soma dos pesos da vaga deve ser maior que zero. O uso de inteiro evita erros de arredondamento de ponto flutuante.
 3. Uma candidatura sempre pertence a uma vaga específica. O candidato/currículo só pode ser enviado dentro da vaga correspondente.
 4. Uma vaga fechada bloqueia novos envios de currículo. Vaga aberta permite o envio.
 5. Os dados da candidatura são nome, email, texto extraído do currículo, vaga associada, instante de aplicação e status do processo. O instante de aplicação é necessário para calcular o primeiro horário de entrevista posterior ao envio. Não há outros campos de status para análise ou extração.
@@ -53,7 +53,7 @@ O projeto já possui os agentes iniciais e uma troca ACL de pedido/resposta entr
 
 O agente recebe texto do currículo, descrição da vaga e requisitos e executa três modelos:
 
-1. **Análise textual por requisito:** normaliza texto para minúsculas e remove acentos; procura cada requisito no currículo após a mesma normalização. A contribuição de requisito encontrado é `100 × peso`; requisito não encontrado contribui zero. O score textual do modelo é a soma das contribuições dividida pela soma dos pesos: `100 × soma dos pesos encontrados / soma de todos os pesos`. Peso deve estar entre 0 e 1 e a soma dos pesos precisa ser maior que zero.
+1. **Análise textual por requisito:** normaliza texto para minúsculas e remove acentos; procura cada requisito no currículo após a mesma normalização. Um requisito encontrado contribui com seu peso inteiro; um requisito não encontrado contribui zero. O score textual é `100 × soma dos pesos encontrados / soma de todos os pesos`. Cada peso deve estar entre 0 e 100 e a soma dos pesos precisa ser maior que zero.
 2. **LLM:** LangChain4j compara currículo com descrição e requisitos da vaga e retorna score entre 0 e 100. O provedor/credenciais serão configurados por variáveis de ambiente. O modelo e os prompts serão definidos durante a implementação.
 3. **Embeddings:** LangChain4j gera embeddings do currículo e do texto combinado de descrição e requisitos. A similaridade de cosseno (`CosineSimilarity`) é normalizada de `[-1, 1]` para `[0, 100]` pela fórmula `((c + 1) / 2) × 100`.
 
