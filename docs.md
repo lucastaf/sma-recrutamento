@@ -63,7 +63,7 @@ Datas são `TIMESTAMPTZ` e a API as apresenta em GMT-3. O **resultado** exibido 
 O agente recebe texto do currículo, descrição da vaga e requisitos e executa três modelos:
 
 1. **Análise textual por requisito:** normaliza texto para minúsculas e remove acentos; procura cada requisito no currículo após a mesma normalização. O requisito precisa aparecer como termo inteiro ("Java" não casa com "JavaScript"). Um requisito encontrado contribui com seu peso inteiro; um requisito não encontrado contribui zero. O score textual é `100 × soma dos pesos encontrados / soma de todos os pesos`. Cada peso deve estar entre 0 e 100 e a soma dos pesos precisa ser maior que zero.
-2. **LLM:** LangChain4j envia currículo, descrição e requisitos (com pesos) a um modelo Claude da Anthropic (`ANTHROPIC_MODEL`, padrão `claude-opus-5-5`; chave em `ANTHROPIC_API_KEY`), que responde um JSON com nota inteira de 0 a 100 e uma justificativa curta. Respostas fora do formato ou do intervalo são tratadas como falha.
+2. **LLM:** LangChain4j envia currículo, descrição e requisitos (com pesos) a um modelo Claude da Anthropic (`ANTHROPIC_MODEL`, padrão `claude-haiku-5-5`; chave em `ANTHROPIC_API_KEY`), que responde um JSON com nota inteira de 0 a 100 e uma justificativa curta. Respostas fora do formato ou do intervalo são tratadas como falha.
 3. **Embeddings:** LangChain4j gera, com o modelo local all-MiniLM-L6-v2 (sem serviço externo), embeddings do currículo e do texto combinado de título, descrição e requisitos. A similaridade de cosseno (`CosineSimilarity`) é normalizada de `[-1, 1]` para `[0, 100]` pela fórmula `((c + 1) / 2) × 100`.
 
 O score final é a média aritmética dos três scores: `(score_textual + score_llm + score_embeddings) / 3`. Os scores individuais e o final são persistidos como resultado da análise, sem criar status adicional de análise.
@@ -95,7 +95,7 @@ Se `score_final > score_minimo` da vaga, a análise envia evento ao agente de ag
 3. A tela **Vagas** lista e cadastra vagas. Dentro de cada vaga, permite enviar candidato/currículo e listar processos.
 4. O detalhe de cada candidatura mostra nome, email, texto extraído, scores da análise, status do processo e link para agenda se houver entrevista.
 5. A tela **Agenda** lista agendamentos e permite visualizar se a entrevista foi realizada.
-6. O frontend não atualiza automaticamente processos em andamento. A informação é atualizada quando o usuário recarrega a página.
+6. Enquanto houver candidatura em andamento, o frontend consulta a API a cada 1,5 s e mostra qual agente está com ela (campo `stage`, derivado e não persistido). A consulta para sozinha quando tudo é concluído.
 7. Vagas e Agenda são as únicas telas principais; logs de mensagens ficam persistidos, sem uma tela própria.
 
 ## Fluxo geral
@@ -125,4 +125,4 @@ Se `score_final > score_minimo` da vaga, a análise envia evento ao agente de ag
 - Não há política de remoção de dados: os dados permanecem no PostgreSQL e os PDFs no MinIO como parte do escopo acadêmico.
 - Manter regras em serviços, SQL em repositórios/infraestrutura, HTTP em controladores e comportamentos JADE focados em mensagens e coordenação.
 - Mensagens ACL usam `conversationId`, performativa adequada, payload validado e tratamento explícito de falhas.
-- O processamento é assíncrono. O frontend lê o estado persistido ao recarregar a página, sem polling ou atualização automática.
+- O processamento é assíncrono. O frontend lê o estado persistido e, só enquanto há candidatura em andamento, consulta de novo a cada 1,5 s.

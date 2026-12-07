@@ -11,17 +11,27 @@ export const candidateKeys = {
   detail: (id: number) => ['candidates', id] as const,
 };
 
+/** While the agents work on a candidacy, its screens ask again at this pace and stop once it ends. */
+export const LIVE_REFRESH_MS = 1500;
+
+const running = (candidate: { status: string }) =>
+  candidate.status === 'EM_ANDAMENTO';
+
 export const useCandidates = (openingId: number) =>
   useQuery({
     queryKey: candidateKeys.byOpening(openingId),
     queryFn: () =>
       api.get(`/openings/${openingId}/candidates`, z.array(CandidateSummary)),
+    refetchInterval: (query) =>
+      query.state.data?.some(running) ? LIVE_REFRESH_MS : false,
   });
 
 export const useCandidate = (id: number) =>
   useQuery({
     queryKey: candidateKeys.detail(id),
     queryFn: () => api.get(`/candidates/${id}`, CandidateDetail),
+    refetchInterval: (query) =>
+      query.state.data && running(query.state.data) ? LIVE_REFRESH_MS : false,
   });
 
 export interface ApplyInput {

@@ -65,12 +65,23 @@ export const CandidateOutcome = z.enum([
 ]);
 export type CandidateOutcome = z.infer<typeof CandidateOutcome>;
 
+/** Agent currently holding the candidacy, derived by the API; DONE once concluded. */
+export const CandidateStage = z.enum([
+  'EXTRACTION',
+  'ANALYSIS',
+  'SCHEDULING',
+  'COMMUNICATION',
+  'DONE',
+]);
+export type CandidateStage = z.infer<typeof CandidateStage>;
+
 export const CandidateSummary = z.object({
   id: z.number().int(),
   name: z.string(),
   email: z.string(),
   status: CandidateStatus,
   outcome: CandidateOutcome,
+  stage: CandidateStage,
   appliedAt: z.string(),
   finalScore: z.number().nullish(),
 });

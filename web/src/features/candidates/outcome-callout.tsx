@@ -5,7 +5,6 @@ import {
   UsersIcon,
 } from 'lucide-react';
 import type { ComponentType } from 'react';
-import { ReloadHint } from '@/components/reload-hint';
 import { OUTCOME_TONE, type Tone } from '@/components/tone-badge';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import type { CandidateOutcome } from '@/lib/api-types';
@@ -34,25 +33,9 @@ const ICON: Record<
 };
 
 /** What happened to this candidacy, in plain words. */
-export function OutcomeCallout({
-  outcome,
-  onReload,
-  reloading,
-}: {
-  outcome: CandidateOutcome;
-  onReload: () => void;
-  reloading: boolean;
-}) {
-  if (outcome === 'PROCESSING') {
-    return (
-      <ReloadHint
-        title={OUTCOME_LABELS.PROCESSING}
-        description={OUTCOME_EXPLANATIONS.PROCESSING}
-        onReload={onReload}
-        reloading={reloading}
-      />
-    );
-  }
+export function OutcomeCallout({ outcome }: { outcome: CandidateOutcome }) {
+  // While the agents work, the agents card says who has the candidacy.
+  if (outcome === 'PROCESSING') return null;
   const Icon = ICON[outcome];
   return (
     <Alert

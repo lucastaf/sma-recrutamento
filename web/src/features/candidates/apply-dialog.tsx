@@ -115,7 +115,7 @@ function ApplyForm({
       {
         onSuccess: (candidate) => {
           toast.success('Currículo enviado', {
-            description: `${candidate.name} entrou na fila de análise. Recarregue a página mais tarde para ver o resultado.`,
+            description: `${candidate.name} está com a Lupa agora. Acompanhe na lista: ela se atualiza sozinha.`,
           });
           onDone();
         },

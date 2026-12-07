@@ -110,7 +110,7 @@ public class CandidateService {
                 .toList();
         return new CandidateDetail(candidate.getId(), candidate.getName(), candidate.getEmail(),
                 candidate.getStatus(), CandidateOutcome.of(candidate, analysis, interview),
-                BusinessTime.toLocal(candidate.getAppliedAt()),
+                CandidateStage.of(candidate, analysis, interview), BusinessTime.toLocal(candidate.getAppliedAt()),
                 analysis == null ? null : analysis.getFinalScore(),
                 new OpeningRef(opening.getId(), opening.getTitle(), opening.getMinScore()),
                 candidate.getResumeText(), toView(analysis), toView(interview), sent);
@@ -133,7 +133,7 @@ public class CandidateService {
     private static CandidateSummary toSummary(Candidate candidate, CandidateAnalysis analysis, Interview interview) {
         return new CandidateSummary(candidate.getId(), candidate.getName(), candidate.getEmail(),
                 candidate.getStatus(), CandidateOutcome.of(candidate, analysis, interview),
-                BusinessTime.toLocal(candidate.getAppliedAt()),
+                CandidateStage.of(candidate, analysis, interview), BusinessTime.toLocal(candidate.getAppliedAt()),
                 analysis == null ? null : analysis.getFinalScore());
     }
 

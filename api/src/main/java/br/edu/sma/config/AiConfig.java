@@ -22,7 +22,7 @@ public class AiConfig {
         return AnthropicChatModel.builder()
                 .apiKey(llm.apiKey())
                 .modelName(llm.model())
-                .maxTokens(16_000)
+                .maxTokens(1_024)
                 .timeout(llm.timeout())
                 .maxRetries(2)
                 .build();

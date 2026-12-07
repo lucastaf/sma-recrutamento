@@ -68,8 +68,52 @@ Cada tom tem uma cor de texto forte e um preenchimento suave da mesma família, 
 
 Em ordem de uso: `#0B6A86`, `#D48C00`, `#5AA9BF`, `#0B7466`, `#9FB2BC`.
 
-Sugestão para os quatro agentes nos diagramas: extração `#5AA9BF`, análise `#0B6A86`, agendamento
-`#0B7466` e comunicação `#6A3FC8`, com as setas de decisão em `#D48C00`.
+Nos diagramas, use as cores dos personagens (seção abaixo) para os quatro agentes e o âmbar `#D48C00`
+nas setas de decisão.
+
+## Agentes
+
+Cada agente tem um personagem: uma forma de cor sólida com dois olhos brancos em pílula. Sem contorno,
+sombra ou boca. A forma é fixa e os olhos mostram o estado.
+
+![Os quatro agentes](brand/agentes/agentes.png)
+
+| Personagem | Agente | Cor | Forma |
+| --- | --- | --- | --- |
+| **Lupa** | Extração (`extraction`) | `#2B8FE0` | Círculo, como uma lente que lê o PDF |
+| **Nota** | Análise (`analysis`) | `#F29F05` | Triângulo suave, no âmbar da decisão |
+| **Hora** | Agendamento (`scheduling`) | `#10AD97` | Quadrado arredondado inclinado, como uma folha de calendário |
+| **Eco** | Comunicação (`communication`) | `#8B5CF6` | Nuvem, como um balão de fala |
+
+As cores são as mesmas nos temas claro e escuro. Os personagens aparecem na lista de candidaturas (quem
+está trabalhando agora) e no detalhe de cada candidatura (o que cada um fez).
+
+### Estados
+
+![Estados dos agentes](brand/agentes/estados.png)
+
+| Estado | Olhos | Na aplicação |
+| --- | --- | --- |
+| Atento ou trabalhando | Pílulas em pé; ao trabalhar, olham de um lado para o outro e o corpo quica de leve | O agente está com a candidatura |
+| Concluiu | Arcos, olhos sorrindo | Fez a sua parte |
+| Falhou | Pílulas curtas, caídas para fora | Falha na leitura do PDF ou na análise |
+| Aguardando | Fechados, corpo em cinza | Ainda não chegou a vez dele, ou não foi acionado |
+
+### Arquivos
+
+Todos em [`brand/agentes/`](brand/agentes/), vetoriais:
+
+- `lupa.svg`, `nota.svg`, `hora.svg`, `eco.svg`: cada personagem atento.
+- `<nome>-feliz.svg`, `<nome>-triste.svg`, `<nome>-dormindo.svg`: os outros estados.
+- `agentes.svg` / `agentes.png`: os quatro em fila, com nome e papel (capa, slide de arquitetura).
+- `estados.svg` / `estados.png`: a tabela de estados.
+
+Os arquivos são gerados por `python3 scripts/generate_agent_svgs.py`, a partir da mesma geometria do
+componente [`agent-avatar.tsx`](../web/src/features/agents/agent-avatar.tsx). Nomes, papéis e cores
+ficam em um só lugar no código: [`agents.ts`](../web/src/features/agents/agents.ts).
+
+Regras: não troque as cores entre personagens, não adicione rostos ou acessórios e mantenha os olhos
+brancos. Para um agente fora de ação, use a versão "dormindo" em vez de apagar o personagem.
 
 ## Tipografia
 
@@ -102,6 +146,5 @@ subtítulo 24–28 pt, corpo 18–20 pt e legenda 14 pt.
   detalhe âmbar (por exemplo, um sublinhado).
 - **Conteúdo:** fundo claro `#F1F5F7`, cartões brancos com borda `#D8E2E7`, título em primária
   `#0B6A86` e marcador âmbar só no ponto principal.
-- **Diagramas de agentes:** as cores dos agentes sugeridas acima, com as mensagens ACL rotuladas em
-  mono.
+- **Diagramas de agentes:** os personagens e as cores deles, com as mensagens ACL rotuladas em mono.
 - **Demonstração:** capturas da aplicação no tema claro e moldura de cartão com raio de 12 px.

@@ -12,6 +12,30 @@ import {
 import type { CandidateSummary } from '@/lib/api-types';
 import { formatDateTime, formatScore } from '@/lib/format';
 import { cn } from '@/lib/utils';
+import { AgentAvatar } from '../agents/agent-avatar';
+import { currentAgent } from '../agents/agents';
+
+/** While a candidacy runs, the agent holding it says what it is doing; afterwards, the badges. */
+function Situation({ candidate }: { candidate: CandidateSummary }) {
+  const agent = currentAgent(candidate.stage);
+  if (agent) {
+    return (
+      <span className="flex items-center gap-2 text-sm">
+        <AgentAvatar id={agent.id} state="working" size="sm" />
+        <span>
+          <span className="font-medium">{agent.name}</span>{' '}
+          <span className="text-muted-foreground">está {agent.doing}</span>
+        </span>
+      </span>
+    );
+  }
+  return (
+    <div className="flex flex-wrap gap-1.5">
+      <CandidateStatusBadge status={candidate.status} />
+      <OutcomeBadge outcome={candidate.outcome} />
+    </div>
+  );
+}
 
 /** Final score, colored by which side of the opening's minimum it landed on. */
 function FinalScore({
@@ -85,12 +109,7 @@ export function CandidateTable({
                 {formatDateTime(candidate.appliedAt)}
               </TableCell>
               <TableCell>
-                <div className="flex flex-wrap gap-1.5">
-                  <CandidateStatusBadge status={candidate.status} />
-                  {candidate.outcome !== 'PROCESSING' && (
-                    <OutcomeBadge outcome={candidate.outcome} />
-                  )}
-                </div>
+                <Situation candidate={candidate} />
               </TableCell>
               <TableCell className="pr-4 text-right">
                 <FinalScore score={candidate.finalScore} minScore={minScore} />

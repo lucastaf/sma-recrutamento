@@ -24,6 +24,10 @@
   --color-violet: var(--violet);
   --color-teal: var(--teal);
   --color-signal: var(--signal);
+  --color-agent-lupa: var(--agent-lupa);
+  --color-agent-nota: var(--agent-nota);
+  --color-agent-hora: var(--agent-hora);
+  --color-agent-eco: var(--agent-eco);
   --color-success-soft: var(--success-soft);
   --color-warning-soft: var(--warning-soft);
   --color-info-soft: var(--info-soft);
@@ -91,6 +95,12 @@
   --violet-soft: #ece5fb;
   --teal: #0b7466;
   --teal-soft: #d9f1ec;
+  /* The four agents, solid and vivid on purpose: Lupa (extraction), Nota (analysis, the amber of
+     the decision), Hora (scheduling), Eco (communication). Same values in both themes. */
+  --agent-lupa: #2b8fe0;
+  --agent-nota: #f29f05;
+  --agent-hora: #10ad97;
+  --agent-eco: #8b5cf6;
   --neutral-tone: #4c5d68;
   --neutral-soft: #e6ecef;
   --chart-1: #0b6a86;
@@ -134,6 +144,10 @@
   --violet-soft: rgb(167 139 250 / 0.15);
   --teal: #73dccb;
   --teal-soft: rgb(115 220 203 / 0.13);
+  --agent-lupa: #2b8fe0;
+  --agent-nota: #f29f05;
+  --agent-hora: #10ad97;
+  --agent-eco: #8b5cf6;
   --neutral-tone: #b3c3cb;
   --neutral-soft: rgb(255 255 255 / 0.07);
   --chart-1: #3fb6d3;

@@ -24,7 +24,7 @@ public final class CandidateDtos {
 
     public record CandidateSummary(
             Integer id, String name, String email, CandidateStatus status, CandidateOutcome outcome,
-            OffsetDateTime appliedAt, BigDecimal finalScore
+            CandidateStage stage, OffsetDateTime appliedAt, BigDecimal finalScore
     ) {}
 
     public record OpeningRef(Integer id, String title, int minScore) {}
@@ -43,7 +43,7 @@ public final class CandidateDtos {
 
     public record CandidateDetail(
             Integer id, String name, String email, CandidateStatus status, CandidateOutcome outcome,
-            OffsetDateTime appliedAt, BigDecimal finalScore, OpeningRef opening, String resumeText,
+            CandidateStage stage, OffsetDateTime appliedAt, BigDecimal finalScore, OpeningRef opening, String resumeText,
             AnalysisView analysis, InterviewSlotView interview, List<NotificationView> notifications
     ) {}
 }

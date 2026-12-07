@@ -34,7 +34,7 @@ ANTHROPIC_API_KEY=sk-ant-...
 | Variável | Padrão | Descrição |
 | --- | --- | --- |
 | `ANTHROPIC_API_KEY` | vazio | Chave da Anthropic. Sem ela, a análise falha de forma explícita (a candidatura termina como "Falha na análise") |
-| `ANTHROPIC_MODEL` | `claude-opus-5-5` | Modelo usado no score LLM |
+| `ANTHROPIC_MODEL` | `claude-haiku-5-5` | Modelo usado no score LLM |
 | `DATABASE_URL`, `DATABASE_USERNAME`, `DATABASE_PASSWORD` | PostgreSQL local | Conexão JDBC |
 | `MINIO_ENDPOINT`, `MINIO_ACCESS_KEY`, `MINIO_SECRET_KEY`, `MINIO_BUCKET` | MinIO local, bucket `curriculos` | Armazenamento dos PDFs (o bucket é criado sozinho) |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `SMTP_AUTH`, `SMTP_STARTTLS` | Mailpit (`localhost:1025`) | Envio de emails |
@@ -116,7 +116,7 @@ Roteiro manual rápido:
 
 1. Abra a web e entre em uma vaga aberta.
 2. Envie um currículo de `api/src/main/resources/seed/curriculos/` (por exemplo `ana-souza.pdf`).
-3. Recarregue a página após alguns segundos: a candidatura passa de "Em andamento" para "Concluído".
+3. Acompanhe na lista: ela se atualiza sozinha e mostra qual agente está trabalhando (Lupa, Nota, Hora ou Eco) até a candidatura ficar "Concluído".
 4. Abra o detalhe: texto extraído, três scores, score final e a entrevista, se marcada.
 5. Veja a entrevista na Agenda e o email no Mailpit.
 
@@ -157,4 +157,4 @@ docker compose down -v
 | Porta 5432, 8080, 9000 ou 1025 ocupada | Pare o serviço local que usa a porta ou altere o mapeamento no `docker-compose.yml` |
 | Porta 1099 ocupada | É a porta do JADE. Defina `JADE_PORT` com outro valor |
 | O seed não roda | Ele só roda com o banco vazio. Use `docker compose down -v` para limpar |
-| A candidatura fica "Em andamento" | A página não se atualiza sozinha (regra do projeto): recarregue. Se persistir, veja `docker compose logs api` |
+| A candidatura fica "Em andamento" | A tela consulta a API a cada 1,5 s enquanto há processamento. Se não sair do lugar, veja `docker compose logs api` |

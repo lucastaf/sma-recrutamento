@@ -142,7 +142,7 @@ export function ScoresCard({
 function noAnalysisReason(outcome: CandidateOutcome): string {
   switch (outcome) {
     case 'PROCESSING':
-      return 'A análise ainda não terminou. Recarregue a página para ver os scores.';
+      return 'A Nota ainda não terminou a análise. Os scores aparecem aqui assim que ficarem prontos.';
     case 'EXTRACTION_FAILED':
       return 'Sem análise: o texto do PDF não pôde ser extraído.';
     case 'ANALYSIS_FAILED':

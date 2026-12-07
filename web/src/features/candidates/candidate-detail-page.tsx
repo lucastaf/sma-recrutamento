@@ -18,6 +18,7 @@ import { ApiError, resumeUrl } from '@/lib/api-client';
 import type { CandidateDetail } from '@/lib/api-types';
 import { formatDateTime } from '@/lib/format';
 import { usePageTitle } from '@/lib/use-page-title';
+import { AgentsCard } from './agents-card';
 import { InterviewCard } from './interview-card';
 import { NotificationsCard } from './notifications-card';
 import { OutcomeCallout } from './outcome-callout';
@@ -65,15 +66,7 @@ function CandidateBreadcrumb({
   );
 }
 
-function CandidateBody({
-  candidate,
-  onReload,
-  reloading,
-}: {
-  candidate: CandidateDetail;
-  onReload: () => void;
-  reloading: boolean;
-}) {
+function CandidateBody({ candidate }: { candidate: CandidateDetail }) {
   return (
     <div className="flex flex-col gap-8">
       <PageHeader
@@ -110,11 +103,8 @@ function CandidateBody({
         }
       />
 
-      <OutcomeCallout
-        outcome={candidate.outcome}
-        onReload={onReload}
-        reloading={reloading}
-      />
+      <OutcomeCallout outcome={candidate.outcome} />
+      <AgentsCard candidate={candidate} />
 
       <div className="grid items-start gap-6 md:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="flex min-w-0 flex-col gap-6">
@@ -188,11 +178,7 @@ export function CandidateDetailPage({
           onRetry={() => void candidate.refetch()}
         />
       ) : (
-        <CandidateBody
-          candidate={data}
-          onReload={() => void candidate.refetch()}
-          reloading={candidate.isFetching}
-        />
+        <CandidateBody candidate={data} />
       )}
     </div>
   );

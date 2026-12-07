@@ -1,7 +1,7 @@
+import { useQueryClient } from '@tanstack/react-query';
 import { FileUpIcon, InboxIcon, LockIcon } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { QueryError } from '@/components/query-error';
-import { ReloadHint } from '@/components/reload-hint';
 import { Button } from '@/components/ui/button';
 import {
   Empty,
@@ -12,6 +12,8 @@ import {
 } from '@/components/ui/empty';
 import type { OpeningDetail } from '@/lib/api-types';
 import { plural } from '@/lib/format';
+import { interviewKeys } from '../interviews/queries';
+import { openingKeys } from '../openings/queries';
 import { ApplyDialog } from './apply-dialog';
 import { CandidateTable, CandidateTableSkeleton } from './candidate-table';
 import { useCandidates } from './queries';
@@ -22,6 +24,7 @@ export function CandidatesSection({ opening }: { opening: OpeningDetail }) {
   const [applying, setApplying] = useState(false);
   const list = candidates.data ?? [];
   const processing = list.filter((c) => c.status === 'EM_ANDAMENTO').length;
+  useRefreshWhenAgentsFinish(opening.id, processing);
 
   return (
     <section aria-labelledby="candidates-title" className="flex flex-col gap-4">
@@ -60,15 +63,18 @@ export function CandidatesSection({ opening }: { opening: OpeningDetail }) {
       </div>
 
       {processing > 0 && (
-        <ReloadHint
-          title={
-            processing === 1
-              ? '1 candidatura em processamento'
-              : `${processing} candidaturas em processamento`
-          }
-          onReload={() => void candidates.refetch()}
-          reloading={candidates.isFetching}
-        />
+        <p
+          className="flex items-center gap-2 text-sm text-muted-foreground"
+          aria-live="polite"
+        >
+          <span aria-hidden className="relative flex size-2">
+            <span className="absolute inline-flex size-full animate-ping rounded-full bg-info opacity-60 motion-reduce:animate-none" />
+            <span className="relative inline-flex size-2 rounded-full bg-info" />
+          </span>
+          {processing === 1
+            ? 'Os agentes estão cuidando de 1 candidatura. A lista se atualiza sozinha.'
+            : `Os agentes estão cuidando de ${processing} candidaturas. A lista se atualiza sozinha.`}
+        </p>
       )}
 
       {candidates.isPending ? (
@@ -109,4 +115,23 @@ export function CandidatesSection({ opening }: { opening: OpeningDetail }) {
       />
     </section>
   );
+}
+
+/** When a candidacy finishes, the opening's counters and the agenda change too: fetch them again. */
+function useRefreshWhenAgentsFinish(openingId: number, processing: number) {
+  const queryClient = useQueryClient();
+  const previous = useRef(processing);
+  useEffect(() => {
+    if (processing < previous.current) {
+      void queryClient.invalidateQueries({
+        queryKey: openingKeys.detail(openingId),
+      });
+      void queryClient.invalidateQueries({
+        queryKey: openingKeys.all,
+        exact: true,
+      });
+      void queryClient.invalidateQueries({ queryKey: interviewKeys.all });
+    }
+    previous.current = processing;
+  }, [openingId, processing, queryClient]);
 }

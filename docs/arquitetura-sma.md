@@ -34,7 +34,7 @@ A triagem de currículos é repetitiva: ler cada PDF, comparar com os requisitos
 5. O **agente de análise** calcula três scores (textual, LLM e embeddings), grava o resultado e decide: se o score final for maior que o mínimo, pede uma entrevista ao agente de agendamento; senão, encerra o processo.
 6. O **agente de agendamento** reserva o primeiro horário livre após o envio, respeitando o limite de entrevistas da vaga, ou recusa o pedido.
 7. O **agente de comunicação** envia cada email ao candidato, registra o envio e, na etapa final, marca a candidatura como `CONCLUIDO`.
-8. O frontend mostra o resultado quando o usuário recarrega a página (não há polling).
+8. O frontend acompanha a candidatura sozinho: enquanto ela está em andamento, consulta a API a cada 1,5 s e mostra qual agente está trabalhando (campo `stage`, derivado do rastro que cada agente deixa no banco).
 
 ### 1.3 Stack tecnológica
 
@@ -130,6 +130,21 @@ O frontend nunca fala com os agentes. O único ponto de entrada do SMA é o `POS
 
 ## 2. Os agentes
 
+Na interface e na apresentação, cada agente tem um personagem: uma forma de cor sólida com dois olhos.
+Os olhos mostram o estado do agente em cada candidatura (atento, concluiu, falhou ou aguardando). A tela de
+detalhe e a lista de candidaturas mostram, em tempo real, qual personagem está trabalhando.
+
+![Os quatro agentes: Lupa (extração), Nota (análise), Hora (agendamento) e Eco (comunicação)](brand/agentes/agentes.svg)
+
+| Personagem | Agente JADE | Forma e por quê |
+|---|---|---|
+| <img src="brand/agentes/lupa.svg" width="56" alt="Lupa"> **Lupa** | `extraction` (`ResumeExtractionAgent`) | Círculo azul, como uma lente que lê o PDF |
+| <img src="brand/agentes/nota.svg" width="56" alt="Nota"> **Nota** | `analysis` (`ResumeAnalysisAgent`) | Triângulo âmbar, a cor da decisão (score final > mínimo) |
+| <img src="brand/agentes/hora.svg" width="56" alt="Hora"> **Hora** | `scheduling` (`InterviewSchedulingAgent`) | Quadrado verde-água inclinado, como uma folha de calendário |
+| <img src="brand/agentes/eco.svg" width="56" alt="Eco"> **Eco** | `communication` (`CandidateCommunicationAgent`) | Nuvem roxa, como um balão de fala |
+
+![Estados dos personagens: atento ou trabalhando, concluiu, falhou e aguardando](brand/agentes/estados.svg)
+
 ### 2.1 Infraestrutura comum
 
 - **Inicialização** (`agents/JadePlatform.java`): no `ApplicationReadyEvent` do Spring, cria o *main container* JADE (`Profile.MAIN=true`, `GUI=false`, porta `1099`, `NO_MTP=true`, ou seja, sem transporte HTTP externo, pois todos os agentes estão no mesmo container). Cria os quatro agentes com nomes locais fixos (`AgentNames`: `extraction`, `analysis`, `scheduling`, `communication`). No `ContextClosedEvent`, mata o container e desliga o runtime.
@@ -137,7 +152,9 @@ O frontend nunca fala com os agentes. O único ponto de entrada do SMA é o `POS
 - **Comportamento base** (`agents/messaging/MessageHandlerBehaviour.java`): um `CyclicBehaviour` que faz `receive(template)`. Sem mensagem, chama `block()` (o agente dorme até chegar algo, sem espera ativa). Com mensagem, chama `handle()` dentro de um `try/catch`, de modo que a falha em uma mensagem é registrada em log e não derruba o agente.
 - **Concorrência**: cada agente JADE roda em sua própria thread, e os comportamentos de um mesmo agente são escalonados de forma cooperativa (um por vez). Os quatro agentes trabalham em paralelo entre si, mas cada um processa suas mensagens em série.
 
-### 2.2 Agente de extração (`ResumeExtractionAgent`)
+### 2.2 Lupa: agente de extração (`ResumeExtractionAgent`)
+
+<img src="brand/agentes/lupa.svg" width="72" alt="Lupa">
 
 **Responsabilidade:** transformar o PDF armazenado em texto persistido e iniciar a análise.
 
@@ -156,7 +173,9 @@ O frontend nunca fala com os agentes. O único ponto de entrada do SMA é o `POS
 |---|---|---|---|
 | Texto extraído fiel e não vazio; nenhuma análise iniciada sem texto; latência baixa | Fila O2A, bucket MinIO, tabela `candidates` | Gravação de `curriculum_text`; envio de ACL para análise ou comunicação | `getO2AObject()`; leitura do PDF no MinIO; leitura da candidatura no banco |
 
-### 2.3 Agente de análise (`ResumeAnalysisAgent`)
+### 2.3 Nota: agente de análise (`ResumeAnalysisAgent`)
+
+<img src="brand/agentes/nota.svg" width="72" alt="Nota">
 
 **Responsabilidade:** avaliar a aderência do currículo à vaga e decidir se o candidato segue para entrevista.
 
@@ -176,7 +195,9 @@ O frontend nunca fala com os agentes. O único ponto de entrada do SMA é o `POS
 |---|---|---|---|
 | Score que ordena bem os candidatos; decisão coerente com o mínimo da vaga; nenhum aprovado com scores inválidos | Tabelas `candidates`, `openings`, `openings_requirements`; API da Anthropic; modelo ONNX local | Gravação de `candidate_analyses`; `REQUEST` ao agendamento; pedidos de notificação | Mensagens ACL; leitura do texto e da vaga; respostas do LLM e do modelo de embeddings |
 
-### 2.4 Agente de agendamento (`InterviewSchedulingAgent`)
+### 2.4 Hora: agente de agendamento (`InterviewSchedulingAgent`)
+
+<img src="brand/agentes/hora.svg" width="72" alt="Hora">
 
 **Responsabilidade:** reservar uma entrevista para candidatos aprovados, sem ultrapassar o limite da vaga nem sobrepor horários.
 
@@ -195,7 +216,9 @@ O frontend nunca fala com os agentes. O único ponto de entrada do SMA é o `POS
 |---|---|---|---|
 | Entrevista o mais cedo possível após o envio; nunca exceder o limite da vaga; nunca dois candidatos no mesmo horário | Tabelas `interviews`, `openings`, `candidates`; calendário comercial GMT-3 | Inserção em `interviews`; resposta `INFORM`/`REFUSE`/`FAILURE`; pedido de notificação | Mensagem `REQUEST`; consulta de contagem e de horários ocupados sob trava |
 
-### 2.5 Agente de comunicação (`CandidateCommunicationAgent`)
+### 2.5 Eco: agente de comunicação (`CandidateCommunicationAgent`)
+
+<img src="brand/agentes/eco.svg" width="72" alt="Eco">
 
 **Responsabilidade:** falar com o candidato e encerrar o processo.
 
@@ -272,7 +295,7 @@ sequenceDiagram
     R->>API: POST /openings/7/candidates com nome, email e PDF
     API->>DB: INSERT candidates status EM_ANDAMENTO
     API->>S3: putObject 42_ana-souza
-    API-->>R: 201 Created
+    API-->>R: 202 Accepted
     Note over API,DB: commit da transação
     API-)EX: putO2AObject CandidateRef 42
     EX->>S3: getObject
@@ -406,7 +429,7 @@ Referências usadas: Wooldridge, *An Introduction to MultiAgent Systems*; Russel
 
 - **Troca direta de mensagens (FIPA-ACL)** é o mecanismo de coordenação: quem faz o quê e quando é decidido pelas mensagens.
 - **O banco lembra um *blackboard*, mas não é usado como um.** Todos leem e escrevem no mesmo estado persistente, mas nenhum agente observa o banco para decidir agir; o gatilho é sempre uma mensagem. É um modelo misto: dados compartilhados para estado, mensagens para controle.
-- **Assíncrono.** `send()` não bloqueia; o pedido ao agendamento é respondido em outro comportamento cíclico da análise. A interação da API com os agentes também é assíncrona: o `POST` responde `201` antes de qualquer agente trabalhar.
+- **Assíncrono.** `send()` não bloqueia; o pedido ao agendamento é respondido em outro comportamento cíclico da análise. A interação da API com os agentes também é assíncrona: o `POST` responde `202 Accepted` antes de qualquer agente trabalhar.
 - **Ponto a ponto**, sem difusão (*broadcast*) nem publicação/assinatura.
 
 ---
@@ -624,7 +647,7 @@ Slide reserva (perguntas): modelo de dados (diagrama 6.1) e Wooldridge & Jenning
 1. **Tela Vagas:** mostrar as vagas criadas pelo seed, os requisitos com pesos, o score mínimo e o limite de entrevistas. Apontar a vaga fechada (envio bloqueado).
 2. **Criar uma vaga ao vivo**, por exemplo "Desenvolvedor Backend Java", com requisitos `Java` (40), `Spring Boot` (30), `PostgreSQL` (20), `Docker` (10), mínimo 60 e limite 2.
 3. **Enviar currículos** a partir de `api/src/main/resources/seed/curriculos/` (gerados por `scripts/generate_resumes.py`): um aderente (por exemplo `ana-souza.pdf`), um de outra área e o `helena-rocha-escaneado.pdf` (sem texto) para provocar a falha de extração.
-4. **Recarregar a página** (não há atualização automática) e abrir o detalhe de cada candidatura: texto extraído, os três scores, a justificativa do LLM, os requisitos encontrados, o `outcome` e os emails registrados.
+4. **Acompanhar a lista**, que se atualiza sozinha e mostra o personagem de cada etapa trabalhando, e abrir o detalhe de cada candidatura: texto extraído, os três scores, a justificativa do LLM, os requisitos encontrados, o `outcome` e os emails registrados.
 5. **Mailpit:** mostrar os emails recebidos, o convite e o de "entrevista marcada" com data e hora em GMT-3, o de "não avançou" e o de "não conseguimos ler seu currículo".
 6. **Agenda:** mostrar a entrevista no primeiro horário útil após o envio e marcar uma como realizada.
 7. **Limite de entrevistas:** na vaga DevOps (limite 1, do seed), mostrar que só um candidato aprovado ganhou entrevista e que os demais aprovados receberam `INTERVIEW_LIMIT_REACHED` (os reprovados aparecem como `NOT_ADVANCED`).

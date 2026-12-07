@@ -21,7 +21,7 @@ export const OUTCOME_LABELS: Record<CandidateOutcome, string> = {
 /** Plain-language explanation of each outcome, shown on the candidate page. */
 export const OUTCOME_EXPLANATIONS: Record<CandidateOutcome, string> = {
   PROCESSING:
-    'Os agentes ainda estão lendo e avaliando o currículo. A página não se atualiza sozinha: recarregue para ver o resultado.',
+    'Os agentes ainda estão lendo e avaliando o currículo. Esta tela se atualiza sozinha.',
   EXTRACTION_FAILED:
     'Não deu para extrair texto do PDF. Ele pode estar protegido por senha, corrompido ou conter só imagens. Sem texto, não houve análise nem entrevista.',
   ANALYSIS_FAILED:

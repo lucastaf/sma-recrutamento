@@ -69,7 +69,7 @@ services:
       SMTP_STARTTLS: ${SMTP_STARTTLS:-false}
       MAIL_FROM: ${MAIL_FROM:-SMA Recrutamento <recrutamento@sma.local>}
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
-      ANTHROPIC_MODEL: ${ANTHROPIC_MODEL:-claude-opus-5-5}
+      ANTHROPIC_MODEL: ${ANTHROPIC_MODEL:-claude-haiku-5-5}
       CORS_ALLOWED_ORIGINS: http://localhost:3000,http://localhost:5173
       SEED_DEMO_DATA: ${SEED_DEMO_DATA:-true}
     ports:

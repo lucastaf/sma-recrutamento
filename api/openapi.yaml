@@ -345,15 +345,23 @@ components:
         - INTERVIEW_SCHEDULED     # entrevista criada
         - INTERVIEW_LIMIT_REACHED # aprovado, mas a vaga atingiu o limite de entrevistas
 
+    CandidateStage:
+      type: string
+      description: |
+        Agente com quem a candidatura está agora, derivado (não persistido) do texto extraído,
+        da análise e da entrevista. DONE quando o processo foi concluído.
+      enum: [EXTRACTION, ANALYSIS, SCHEDULING, COMMUNICATION, DONE]
+
     CandidateSummary:
       type: object
-      required: [id, name, email, status, outcome, appliedAt]
+      required: [id, name, email, status, outcome, stage, appliedAt]
       properties:
         id: { type: integer }
         name: { type: string }
         email: { type: string }
         status: { $ref: '#/components/schemas/CandidateStatus' }
         outcome: { $ref: '#/components/schemas/CandidateOutcome' }
+        stage: { $ref: '#/components/schemas/CandidateStage' }
         appliedAt: { type: string, format: date-time }
         finalScore: { type: [number, 'null'] }
 
