@@ -10,3 +10,7 @@ target/
 .settings/
 .DS_Store
 api/.env
+.env
+# Arquivos gerados pelo runtime do JADE
+APDescription.txt
+MTPs-*.txt

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 48" width="880" height="192">
+  <rect width="220" height="48" fill="#0a171e"/>
+  <g transform="translate(8 8)">
+  <rect width="32" height="32" rx="9" fill="#3fb6d3"/>
+    <path d="M10 10h12M22 22H10" stroke="#04212b" stroke-opacity=".55" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+    <path d="M22 10v12" stroke="#f4b63f" stroke-width="1.8" stroke-linecap="round"/>
+    <circle cx="10" cy="10" r="2.8" fill="#04212b"/>
+    <circle cx="22" cy="10" r="2.8" fill="#04212b"/>
+    <circle cx="22" cy="22" r="2.8" fill="#04212b"/>
+    <circle cx="10" cy="22" r="2.8" fill="#04212b"/>
+  </g>
+  <text x="50" y="32" font-family="Space Grotesk, IBM Plex Sans, sans-serif" font-size="22" font-weight="600" letter-spacing="-0.6" fill="#e6eff2">Recruta</text>
+  <rect x="140" y="16" width="36" height="20" rx="5" fill="#143542"/>
+  <text x="158" y="30.5" text-anchor="middle" font-family="Space Grotesk, IBM Plex Sans, sans-serif" font-size="12" font-weight="600" fill="#bfe6f0">SMA</text>
+</svg>

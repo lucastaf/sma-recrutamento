@@ -1,13 +1,17 @@
 openapi: 3.1.0
 info:
   title: SMA Recrutamento API
-  version: 1.0.0
-  description: API HTTP para gerenciamento de vagas e requisitos do SMA de Recrutamento.
+  version: 2.0.0
+  description: |
+    API HTTP do SMA de Recrutamento. Todas as rotas ficam sob `/api`.
+    Datas e horas são ISO-8601 com offset fixo `-03:00` (GMT-3).
+    Erros seguem RFC 9457 (`application/problem+json`); erros de validação
+    trazem `errors`, um mapa `campo -> mensagem`.
 servers:
   - url: http://localhost:8080
     description: Ambiente local
 paths:
-  /:
+  /api/health:
     get:
       summary: Verifica se a API está ativa
       operationId: health
@@ -15,11 +19,24 @@ paths:
         '200':
           description: API ativa
           content:
-            text/plain:
+            application/json:
               schema:
-                type: string
-                const: Api is running...
-  /openings:
+                type: object
+                properties:
+                  status: { type: string, const: UP }
+
+  /api/openings:
+    get:
+      summary: Lista vagas (mais recentes primeiro)
+      operationId: listOpenings
+      responses:
+        '200':
+          description: Vagas
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/OpeningSummary' }
     post:
       summary: Cadastra uma vaga
       operationId: createOpening
@@ -27,246 +44,400 @@ paths:
         required: true
         content:
           application/json:
-            schema:
-              $ref: '#/components/schemas/CreateOpeningRequest'
+            schema: { $ref: '#/components/schemas/OpeningInput' }
       responses:
         '201':
           description: Vaga criada
-          headers:
-            Location:
-              schema:
-                type: string
           content:
             application/json:
-              schema:
-                $ref: '#/components/schemas/OpeningDetail'
-        '400':
-          $ref: '#/components/responses/BadRequest'
+              schema: { $ref: '#/components/schemas/OpeningDetail' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+
+  /api/openings/{openingId}:
+    parameters:
+      - $ref: '#/components/parameters/OpeningId'
     get:
-      summary: Lista vagas
-      operationId: listOpenings
+      summary: Detalha uma vaga com seus requisitos
+      operationId: getOpening
       responses:
         '200':
-          description: Vagas ordenadas da mais recente para a mais antiga
+          description: Vaga
           content:
             application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/OpeningListItem'
-    patch:
-      summary: Atualiza parcialmente uma vaga
-      description: O identificador da vaga é enviado no corpo porque esta rota não o inclui no caminho.
-      operationId: patchOpening
+              schema: { $ref: '#/components/schemas/OpeningDetail' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    put:
+      summary: Substitui os dados da vaga, inclusive a lista de requisitos
+      operationId: updateOpening
       requestBody:
         required: true
         content:
           application/json:
-            schema:
-              $ref: '#/components/schemas/PatchOpeningRequest'
+            schema: { $ref: '#/components/schemas/OpeningInput' }
       responses:
         '200':
           description: Vaga atualizada
           content:
             application/json:
-              schema:
-                $ref: '#/components/schemas/OpeningDetail'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '404':
-          $ref: '#/components/responses/NotFound'
-  /openings/{id}:
-    parameters:
-      - $ref: '#/components/parameters/OpeningId'
-    get:
-      summary: Consulta os detalhes de uma vaga
-      operationId: getOpening
-      responses:
-        '200':
-          description: Detalhes da vaga, incluindo requisitos
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/OpeningDetail'
-        '404':
-          $ref: '#/components/responses/NotFound'
+              schema: { $ref: '#/components/schemas/OpeningDetail' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
     delete:
-      summary: Exclui uma vaga e seus requisitos
-      description: Candidatos e entrevistas ainda não são excluídos; vínculos existentes podem impedir a exclusão.
+      summary: Exclui uma vaga sem candidaturas
       operationId: deleteOpening
       responses:
-        '204':
-          description: Vaga excluída
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '409':
-          $ref: '#/components/responses/Conflict'
-  /openings/{id}/requisites:
+        '204': { description: Vaga excluída }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+
+  /api/openings/{openingId}/status:
     parameters:
       - $ref: '#/components/parameters/OpeningId'
-    post:
-      summary: Cria um requisito para uma vaga
-      operationId: createRequisite
+    patch:
+      summary: Abre ou fecha a vaga
+      operationId: setOpeningStatus
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/RequisiteInput'
+              type: object
+              required: [open]
+              properties:
+                open: { type: boolean }
       responses:
-        '201':
-          description: Requisito criado
-          headers:
-            Location:
-              schema:
-                type: string
+        '200':
+          description: Vaga atualizada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/OpeningDetail' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /api/openings/{openingId}/candidates:
+    parameters:
+      - $ref: '#/components/parameters/OpeningId'
+    get:
+      summary: Lista as candidaturas da vaga (mais recentes primeiro)
+      operationId: listCandidates
+      responses:
+        '200':
+          description: Candidaturas
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Requisite'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '404':
-          $ref: '#/components/responses/NotFound'
-  /openings/{id}/requisites/{requisiteId}:
+                type: array
+                items: { $ref: '#/components/schemas/CandidateSummary' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    post:
+      summary: Envia uma candidatura (nome, email e PDF de até 2 MB) e inicia o fluxo dos agentes
+      operationId: applyToOpening
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [name, email, file]
+              properties:
+                name: { type: string, maxLength: 255 }
+                email: { type: string, format: email, maxLength: 255 }
+                file: { type: string, format: binary, description: PDF de até 2 MB }
+      responses:
+        '202':
+          description: Candidatura aceita; o processamento segue de forma assíncrona
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CandidateSummary' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '413': { $ref: '#/components/responses/PayloadTooLarge' }
+        '415': { $ref: '#/components/responses/UnsupportedMediaType' }
+
+  /api/candidates/{candidateId}:
     parameters:
-      - $ref: '#/components/parameters/OpeningId'
-      - name: requisiteId
+      - $ref: '#/components/parameters/CandidateId'
+    get:
+      summary: Detalha uma candidatura (dados, texto extraído, scores, entrevista e emails)
+      operationId: getCandidate
+      responses:
+        '200':
+          description: Candidatura
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CandidateDetail' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /api/candidates/{candidateId}/resume:
+    parameters:
+      - $ref: '#/components/parameters/CandidateId'
+    get:
+      summary: Baixa o PDF original do currículo, armazenado no MinIO
+      operationId: downloadResume
+      responses:
+        '200':
+          description: PDF
+          content:
+            application/pdf:
+              schema: { type: string, format: binary }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /api/interviews:
+    get:
+      summary: Lista a agenda de entrevistas em ordem cronológica
+      operationId: listInterviews
+      responses:
+        '200':
+          description: Entrevistas
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Interview' }
+
+  /api/interviews/{interviewId}:
+    parameters:
+      - name: interviewId
         in: path
         required: true
-        schema:
-          type: integer
-    delete:
-      summary: Exclui um requisito da vaga
-      operationId: deleteRequisite
+        schema: { type: integer }
+    patch:
+      summary: Marca a entrevista como realizada ou não realizada
+      operationId: setInterviewDone
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [done]
+              properties:
+                done: { type: boolean }
       responses:
-        '204':
-          description: Requisito excluído
-        '404':
-          $ref: '#/components/responses/NotFound'
+        '200':
+          description: Entrevista atualizada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Interview' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
 components:
   parameters:
     OpeningId:
-      name: id
+      name: openingId
       in: path
       required: true
-      schema:
-        type: integer
+      schema: { type: integer }
+    CandidateId:
+      name: candidateId
+      in: path
+      required: true
+      schema: { type: integer }
+
   responses:
     BadRequest:
       description: Requisição inválida
       content:
         application/problem+json:
-          schema:
-            $ref: '#/components/schemas/ApiError'
+          schema: { $ref: '#/components/schemas/Problem' }
     NotFound:
       description: Recurso não encontrado
       content:
         application/problem+json:
-          schema:
-            $ref: '#/components/schemas/ApiError'
+          schema: { $ref: '#/components/schemas/Problem' }
     Conflict:
-      description: Operação conflita com dados relacionados
+      description: Regra de negócio impede a operação (ex. vaga fechada, vaga com candidaturas)
       content:
         application/problem+json:
-          schema:
-            $ref: '#/components/schemas/ApiError'
+          schema: { $ref: '#/components/schemas/Problem' }
+    PayloadTooLarge:
+      description: Arquivo maior que 2 MB
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    UnsupportedMediaType:
+      description: Arquivo não é PDF
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+
   schemas:
+    Problem:
+      type: object
+      properties:
+        type: { type: string }
+        title: { type: string }
+        status: { type: integer }
+        detail: { type: string, description: Mensagem em português para exibir ao usuário }
+        errors:
+          type: object
+          additionalProperties: { type: string }
+          description: Erros por campo, presentes em falhas de validação
+
     RequisiteInput:
       type: object
       required: [text, weight]
       properties:
-        text:
-          type: string
-          maxLength: 255
-        weight:
-          type: integer
-          format: int32
-          minimum: 0
-          maximum: 100
+        text: { type: string, maxLength: 255 }
+        weight: { type: integer, minimum: 0, maximum: 100 }
+
     Requisite:
       allOf:
         - $ref: '#/components/schemas/RequisiteInput'
         - type: object
           required: [id]
           properties:
-            id:
-              type: integer
-    CreateOpeningRequest:
+            id: { type: integer }
+
+    OpeningInput:
       type: object
-      required: [title, description, maxSchedules, minScore, open]
+      required: [title, description, open, minScore, maxInterviews, requisites]
+      description: A lista de requisitos precisa ter ao menos um item e a soma dos pesos deve ser maior que zero.
       properties:
-        title:
-          type: string
-          maxLength: 255
-        description:
-          type: string
-        maxSchedules:
-          type: integer
-          minimum: 1
-        minScore:
-          type: integer
-          minimum: 0
-          maximum: 100
-        open:
-          type: boolean
+        title: { type: string, maxLength: 255 }
+        description: { type: string }
+        open: { type: boolean }
+        minScore: { type: integer, minimum: 0, maximum: 100 }
+        maxInterviews: { type: integer, minimum: 1 }
         requisites:
           type: array
-          items:
-            $ref: '#/components/schemas/RequisiteInput'
-    PatchOpeningRequest:
+          minItems: 1
+          items: { $ref: '#/components/schemas/RequisiteInput' }
+
+    OpeningSummary:
       type: object
-      required: [id]
-      description: Informe ao menos um entre title, description e open.
+      required: [id, title, open, minScore, maxInterviews, candidateCount, interviewCount, createdAt]
       properties:
-        id:
-          type: integer
-        title:
-          type: string
-          maxLength: 255
-        description:
-          type: string
-        open:
-          type: boolean
-    OpeningListItem:
-      type: object
-      required: [id, title, open, createdAt]
-      properties:
-        id:
-          type: integer
-        title:
-          type: string
-        open:
-          type: boolean
-        createdAt:
-          type: string
-          format: date-time
+        id: { type: integer }
+        title: { type: string }
+        open: { type: boolean }
+        minScore: { type: integer }
+        maxInterviews: { type: integer }
+        candidateCount: { type: integer }
+        interviewCount: { type: integer, description: Entrevistas já criadas; contam para o limite mesmo se não realizadas }
+        createdAt: { type: string, format: date-time }
+
     OpeningDetail:
       allOf:
-        - $ref: '#/components/schemas/OpeningListItem'
+        - $ref: '#/components/schemas/OpeningSummary'
         - type: object
-          required: [description, maxSchedules, minScore, requisites]
+          required: [description, requisites]
           properties:
-            description:
-              type: string
-            maxSchedules:
-              type: integer
-            minScore:
-              type: integer
+            description: { type: string }
             requisites:
               type: array
-              items:
-                $ref: '#/components/schemas/Requisite'
-    ApiError:
+              items: { $ref: '#/components/schemas/Requisite' }
+
+    CandidateStatus:
+      type: string
+      enum: [EM_ANDAMENTO, CONCLUIDO]
+
+    CandidateOutcome:
+      type: string
+      description: |
+        Resultado derivado (não persistido) a partir do status, do texto extraído,
+        da análise e da entrevista.
+      enum:
+        - PROCESSING              # ainda em andamento
+        - EXTRACTION_FAILED       # PDF inválido, protegido ou sem texto
+        - ANALYSIS_FAILED         # falha técnica nos modelos de análise
+        - NOT_ADVANCED            # score final <= score mínimo
+        - INTERVIEW_SCHEDULED     # entrevista criada
+        - INTERVIEW_LIMIT_REACHED # aprovado, mas a vaga atingiu o limite de entrevistas
+
+    CandidateSummary:
       type: object
+      required: [id, name, email, status, outcome, appliedAt]
       properties:
+        id: { type: integer }
+        name: { type: string }
+        email: { type: string }
+        status: { $ref: '#/components/schemas/CandidateStatus' }
+        outcome: { $ref: '#/components/schemas/CandidateOutcome' }
+        appliedAt: { type: string, format: date-time }
+        finalScore: { type: [number, 'null'] }
+
+    Analysis:
+      type: object
+      required: [textScore, llmScore, embeddingScore, finalScore, minScore, analyzedAt]
+      properties:
+        textScore: { type: number, description: '0-100, busca textual ponderada' }
+        llmScore: { type: number, description: '0-100, nota do LLM' }
+        embeddingScore: { type: number, description: '0-100, cosseno normalizado' }
+        finalScore: { type: number, description: Média aritmética dos três }
+        minScore: { type: integer, description: Score mínimo da vaga no momento da análise }
+        llmRationale: { type: [string, 'null'], description: Justificativa curta do LLM }
+        matchedRequisites:
+          type: array
+          items: { type: string }
+          description: Requisitos encontrados na busca textual
+        analyzedAt: { type: string, format: date-time }
+
+    InterviewSlot:
+      type: object
+      required: [id, scheduledAt, endsAt, done]
+      properties:
+        id: { type: integer }
+        scheduledAt: { type: string, format: date-time }
+        endsAt: { type: string, format: date-time }
+        done: { type: boolean }
+
+    Notification:
+      type: object
+      required: [id, type, recipient, subject, content, sentAt]
+      properties:
+        id: { type: integer }
         type:
           type: string
-        title:
-          type: string
-        status:
-          type: integer
-        detail:
-          type: string
-        instance:
-          type: string
+          enum: [EXTRACTION_FAILED, ANALYSIS_FAILED, NOT_ADVANCED, INVITED, INTERVIEW_SCHEDULED, INTERVIEW_LIMIT_REACHED]
+        recipient: { type: string }
+        subject: { type: string }
+        content: { type: string }
+        sentAt: { type: string, format: date-time }
+        error: { type: [string, 'null'], description: Erro técnico do envio SMTP, se houve }
+
+    CandidateDetail:
+      allOf:
+        - $ref: '#/components/schemas/CandidateSummary'
+        - type: object
+          required: [opening, notifications]
+          properties:
+            opening:
+              type: object
+              required: [id, title, minScore]
+              properties:
+                id: { type: integer }
+                title: { type: string }
+                minScore: { type: integer }
+            resumeText: { type: [string, 'null'] }
+            analysis:
+              oneOf:
+                - $ref: '#/components/schemas/Analysis'
+                - type: 'null'
+            interview:
+              oneOf:
+                - $ref: '#/components/schemas/InterviewSlot'
+                - type: 'null'
+            notifications:
+              type: array
+              items: { $ref: '#/components/schemas/Notification' }
+
+    Interview:
+      allOf:
+        - $ref: '#/components/schemas/InterviewSlot'
+        - type: object
+          required: [candidate, opening]
+          properties:
+            candidate:
+              type: object
+              required: [id, name, email]
+              properties:
+                id: { type: integer }
+                name: { type: string }
+                email: { type: string }
+            opening:
+              type: object
+              required: [id, title]
+              properties:
+                id: { type: integer }
+                title: { type: string }

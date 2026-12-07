@@ -1,0 +1,195 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "@fontsource-variable/space-grotesk";
+@import "@fontsource-variable/ibm-plex-sans";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --font-heading: "Space Grotesk Variable", var(--font-sans);
+  --font-sans: "IBM Plex Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-info: var(--info);
+  --color-violet: var(--violet);
+  --color-teal: var(--teal);
+  --color-signal: var(--signal);
+  --color-success-soft: var(--success-soft);
+  --color-warning-soft: var(--warning-soft);
+  --color-info-soft: var(--info-soft);
+  --color-destructive-soft: var(--destructive-soft);
+  --color-violet-soft: var(--violet-soft);
+  --color-teal-soft: var(--teal-soft);
+  --color-neutral-soft: var(--neutral-soft);
+  --color-neutral-tone: var(--neutral-tone);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+/*
+ * Palette: petrol blue for actions and scores, cool ink for text, and one amber "signal"
+ * reserved for the minimum-score line, the cut that decides who gets an interview.
+ */
+:root {
+  --background: #f1f5f7;
+  --foreground: #0e1f2a;
+  --card: #ffffff;
+  --card-foreground: #0e1f2a;
+  --popover: #ffffff;
+  --popover-foreground: #0e1f2a;
+  --primary: #0b6a86;
+  --primary-foreground: #ffffff;
+  --secondary: #dcedf2;
+  --secondary-foreground: #08516a;
+  --muted: #e6edf0;
+  --muted-foreground: #4f6370;
+  --accent: #dcedf2;
+  --accent-foreground: #08516a;
+  --destructive: #b42318;
+  --border: #d8e2e7;
+  --input: #c9d5db;
+  --ring: #0b6a86;
+  --signal: #d48c00;
+  /* Badge tones: strong text on a soft fill of the same hue. */
+  --success: #17754a;
+  --success-soft: #dcf2e6;
+  --warning: #8a5700;
+  --warning-soft: #fcefca;
+  --info: #1d5aa6;
+  --info-soft: #e0ebf9;
+  --destructive-soft: #fbe4e1;
+  --violet: #6a3fc8;
+  --violet-soft: #ece5fb;
+  --teal: #0b7466;
+  --teal-soft: #d9f1ec;
+  --neutral-tone: #4c5d68;
+  --neutral-soft: #e6ecef;
+  --chart-1: #0b6a86;
+  --chart-2: #d48c00;
+  --chart-3: #5aa9bf;
+  --chart-4: #0b7466;
+  --chart-5: #9fb2bc;
+  --radius: 0.75rem;
+  --shadow-float:
+    0 1px 2px rgb(14 31 42 / 0.04), 0 12px 32px -18px rgb(14 31 42 / 0.2);
+}
+
+.dark {
+  --background: #0a171e;
+  --foreground: #e6eff2;
+  --card: #0f212b;
+  --card-foreground: #e6eff2;
+  --popover: #132833;
+  --popover-foreground: #e6eff2;
+  --primary: #3fb6d3;
+  --primary-foreground: #04212b;
+  --secondary: #143542;
+  --secondary-foreground: #bfe6f0;
+  --muted: #12272f;
+  --muted-foreground: #93a9b4;
+  --accent: #143542;
+  --accent-foreground: #bfe6f0;
+  --destructive: #ff8a7a;
+  --border: #1c3642;
+  --input: #24424f;
+  --ring: #5cc8e0;
+  --signal: #f4b63f;
+  --success: #6fd6a0;
+  --success-soft: rgb(111 214 160 / 0.13);
+  --warning: #f2c76b;
+  --warning-soft: rgb(242 199 107 / 0.13);
+  --info: #9cc3ff;
+  --info-soft: rgb(156 195 255 / 0.14);
+  --destructive-soft: rgb(255 138 122 / 0.14);
+  --violet: #c7abff;
+  --violet-soft: rgb(167 139 250 / 0.15);
+  --teal: #73dccb;
+  --teal-soft: rgb(115 220 203 / 0.13);
+  --neutral-tone: #b3c3cb;
+  --neutral-soft: rgb(255 255 255 / 0.07);
+  --chart-1: #3fb6d3;
+  --chart-2: #f4b63f;
+  --chart-3: #1c7f9a;
+  --chart-4: #73dccb;
+  --chart-5: #93a9b4;
+  --shadow-float:
+    0 1px 2px rgb(0 0 0 / 0.25), 0 16px 40px -18px rgb(0 0 0 / 0.6);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+  }
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+  html {
+    @apply font-sans;
+    color-scheme: light;
+  }
+  html.dark {
+    color-scheme: dark;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-heading tracking-[-0.015em];
+  }
+}
+
+/* The agenda item targeted by /agenda#entrevista-{id} glows briefly after the scroll. */
+@keyframes target-glow {
+  0%,
+  60% {
+    box-shadow: 0 0 0 3px var(--signal);
+  }
+  100% {
+    box-shadow: 0 0 0 3px transparent;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-highlighted="true"] {
+    animation: target-glow 2.4s ease-out;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-highlighted="true"] {
+    box-shadow: 0 0 0 3px var(--signal);
+  }
+}

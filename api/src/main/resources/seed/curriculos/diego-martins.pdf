@@ -1,0 +1,51 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 5 0 R >> >> /Contents 4 0 R >>
+endobj
+4 0 obj
+<< /Length 761 >>
+stream
+BT /F1 11 Tf 14 TL 56 790 Td
+/F1 18 Tf (Diego Martins) Tj T* /F1 11 Tf
+(Desenvolvedor Java Júnior | Florianópolis, SC | diego.martins@example.com) Tj T*
+() Tj T*
+(RESUMO) Tj T*
+(Desenvolvedor em início de carreira, com 1 ano e meio de experiência em Java.) Tj T*
+() Tj T*
+(EXPERIÊNCIA) Tj T*
+(2025-2026  Software House Litoral - Desenvolvedor Júnior) Tj T*
+(  - Manutenção de sistemas em Java 11 e Spring MVC) Tj T*
+(  - Consultas SQL em MySQL e correção de bugs) Tj T*
+(2024-2025  Estágio em desenvolvimento - Prefeitura Municipal) Tj T*
+(  - Relatórios em Java e planilhas) Tj T*
+() Tj T*
+(FORMAÇÃO) Tj T*
+(Sistemas de Informação - Universidade do Vale do Itajaí \(cursando\)) Tj T*
+() Tj T*
+(COMPETÊNCIAS) Tj T*
+(Java, Spring, MySQL, Git, HTML, CSS) Tj T*
+ET
+endstream
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000241 00000 n 
+0000001053 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R >>
+startxref
+1150
+%%EOF
