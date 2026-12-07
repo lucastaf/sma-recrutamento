@@ -1,4 +1,7 @@
 target/
+/api/target/
+/web/node_modules/
+/web/dist/
 .idea/
 .vscode/
 *.iml
@@ -6,19 +9,4 @@ target/
 .project
 .settings/
 .DS_Store
-
-# Dados de execução (banco SQLite, currículos enviados, arquivos gerados pelo JADE)
-data/
-APDescription.txt
-MTPs-Main-Container.txt
-
-# Frontend
-frontend/node_modules/
-frontend/node/
-frontend/dist/
-
-# Pacote de entrega
-sma-recrutamento.zip
-
-# Segredos locais (chave da Claude)
-.env
+api/.env
